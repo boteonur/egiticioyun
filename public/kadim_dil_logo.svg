@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 340" width="520" height="340" role="img" aria-label="Kadim Dil Logo">
+  <defs>
+    <!-- Core & Ring Gradients -->
+    <radialGradient id="kdCoreGrad" cx="50%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#3543b5"/>
+      <stop offset="60%" stop-color="#151c5c"/>
+      <stop offset="100%" stop-color="#0a0e36"/>
+    </radialGradient>
+    <linearGradient id="kdGoldRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff4b8"/>
+      <stop offset="45%" stop-color="#ffbe33"/>
+      <stop offset="100%" stop-color="#d47b08"/>
+    </linearGradient>
+    <radialGradient id="kdOrbBlue" cx="32%" cy="28%" r="70%">
+      <stop offset="0%" stop-color="#9fb0ff"/>
+      <stop offset="55%" stop-color="#3b46c9"/>
+      <stop offset="100%" stop-color="#141b66"/>
+    </radialGradient>
+    <radialGradient id="kdOrbOk" cx="32%" cy="28%" r="70%">
+      <stop offset="0%" stop-color="#98f7ba"/>
+      <stop offset="55%" stop-color="#22c55e"/>
+      <stop offset="100%" stop-color="#0b6b31"/>
+    </radialGradient>
+    <radialGradient id="kdOrbGold" cx="32%" cy="28%" r="70%">
+      <stop offset="0%" stop-color="#fff6c4"/>
+      <stop offset="55%" stop-color="#ffb02e"/>
+      <stop offset="100%" stop-color="#b56506"/>
+    </radialGradient>
+    <linearGradient id="kdScrollGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fff3d1"/>
+      <stop offset="100%" stop-color="#f2c46d"/>
+    </linearGradient>
+    <linearGradient id="kdTextGold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fff7c2"/>
+      <stop offset="45%" stop-color="#ffd046"/>
+      <stop offset="100%" stop-color="#eb8a0e"/>
+    </linearGradient>
+    <linearGradient id="kdPillGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#182068"/>
+      <stop offset="50%" stop-color="#273296"/>
+      <stop offset="100%" stop-color="#182068"/>
+    </linearGradient>
+    <filter id="kdDrop" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#0d1342" flood-opacity="0.28"/>
+    </filter>
+    <filter id="kdOrbShadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#0a0e36" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <!-- Soft aura behind emblem -->
+  <circle cx="260" cy="128" r="106" fill="#ffb02e" opacity="0.14"/>
+
+  <!-- Emblem Ring & Core -->
+  <g filter="url(#kdDrop)">
+    <circle cx="260" cy="128" r="88" fill="url(#kdCoreGrad)" stroke="url(#kdGoldRing)" stroke-width="7"/>
+    <circle cx="260" cy="128" r="76" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="2" stroke-dasharray="6 5"/>
+
+    <!-- Ornate Golden Scroll inside Core -->
+    <g transform="translate(260, 122)">
+      <path d="M-32,-30 C-32,-36 -25,-40 -18,-40 L26,-40 C33,-40 38,-35 38,-28 L38,24 C38,31 33,36 26,36 L-24,36 C-31,36 -36,31 -36,24 L-36,-22 Z" fill="url(#kdScrollGrad)" stroke="#9e5b08" stroke-width="2.5"/>
+      <!-- Scroll curls -->
+      <rect x="-40" y="-40" width="14" height="10" rx="5" fill="#ffd984" stroke="#9e5b08" stroke-width="2"/>
+      <rect x="24" y="28" width="16" height="10" rx="5" fill="#e5a642" stroke="#9e5b08" stroke-width="2"/>
+      <!-- Text lines on scroll -->
+      <line x1="-20" y1="-20" x2="22" y2="-20" stroke="#9e5b08" stroke-width="4" stroke-linecap="round"/>
+      <line x1="-20" y1="-7" x2="24" y2="-7" stroke="#b87114" stroke-width="4" stroke-linecap="round"/>
+      <line x1="-20" y1="6" x2="18" y2="6" stroke="#b87114" stroke-width="4" stroke-linecap="round"/>
+      <line x1="-20" y1="19" x2="10" y2="19" stroke="#b87114" stroke-width="4" stroke-linecap="round"/>
+      <!-- Feather Quill -->
+      <g transform="translate(24, -10) rotate(28)">
+        <path d="M0,-32 C10,-22 12,-4 3,16 L0,24 L-3,16 C-8,-2 -6,-20 0,-32 Z" fill="#5d6fff" stroke="#141a52" stroke-width="2"/>
+        <path d="M0,-30 L0,24" stroke="#fff4b8" stroke-width="2" stroke-linecap="round"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- Circular Letter Orbs (10 around the ring) -->
+  <g filter="url(#kdOrbShadow)" font-family="'Trebuchet MS', 'Segoe UI', sans-serif" font-weight="900" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#ffffff">
+    <!-- Top: A (Gold highlight) -->
+    <circle cx="260" cy="36" r="17" fill="url(#kdOrbGold)" stroke="#ffffff" stroke-width="2.5"/>
+    <text x="260" y="36" fill="#2a1500">A</text>
+
+    <!-- Top-Right: B -->
+    <circle cx="314" cy="54" r="16" fill="url(#kdOrbBlue)" stroke="#ffffff" stroke-width="2.2"/>
+    <text x="314" y="54">B</text>
+
+    <!-- Right-Upper: Ç (Green Ok) -->
+    <circle cx="348" cy="96" r="16" fill="url(#kdOrbOk)" stroke="#ffffff" stroke-width="2.2"/>
+    <text x="348" y="96">Ç</text>
+
+    <!-- Right-Lower: D -->
+    <circle cx="348" cy="154" r="16" fill="url(#kdOrbBlue)" stroke="#ffffff" stroke-width="2.2"/>
+    <text x="348" y="154">D</text>
+
+    <!-- Bottom-Right: K -->
+    <circle cx="318" cy="198" r="16" fill="url(#kdOrbBlue)" stroke="#ffffff" stroke-width="2.2"/>
+    <text x="318" y="198">K</text>
+
+    <!-- Bottom-Left: S -->
+    <circle cx="202" cy="198" r="16" fill="url(#kdOrbBlue)" stroke="#ffffff" stroke-width="2.2"/>
+    <text x="202" y="198">S</text>
+
+    <!-- Left-Lower: T -->
+    <circle cx="172" cy="154" r="16" fill="url(#kdOrbBlue)" stroke="#ffffff" stroke-width="2.2"/>
+    <text x="172" y="154">T</text>
+
+    <!-- Left-Upper: Ü -->
+    <circle cx="172" cy="96" r="16" fill="url(#kdOrbBlue)" stroke="#ffffff" stroke-width="2.2"/>
+    <text x="172" y="96">Ü</text>
+
+    <!-- Top-Left: Z -->
+    <circle cx="206" cy="54" r="16" fill="url(#kdOrbBlue)" stroke="#ffffff" stroke-width="2.2"/>
+    <text x="206" y="54">Z</text>
+  </g>
+
+  <!-- Sparkle Stars -->
+  <path d="M134,76 L138,86 L148,90 L138,94 L134,104 L130,94 L120,90 L130,86 Z" fill="#ffb02e" opacity="0.85"/>
+  <path d="M388,68 L391,75 L398,78 L391,81 L388,88 L385,81 L378,78 L385,75 Z" fill="#2dd4bf" opacity="0.9"/>
+
+  <!-- 3D Stylized Wordmark: KADİM DİL -->
+  <g filter="url(#kdDrop)">
+    <!-- Deep 3D Extrusion Layer -->
+    <text x="260" y="254" text-anchor="middle" font-family="'Trebuchet MS', 'Arial Black', sans-serif" font-weight="900" font-size="60" letter-spacing="2" fill="#141a52" stroke="#141a52" stroke-width="14" stroke-linejoin="round">KADİM DİL</text>
+    <!-- Warm Amber Shadow Rim -->
+    <text x="260" y="251" text-anchor="middle" font-family="'Trebuchet MS', 'Arial Black', sans-serif" font-weight="900" font-size="60" letter-spacing="2" fill="#9e5304" stroke="#9e5304" stroke-width="8" stroke-linejoin="round">KADİM DİL</text>
+    <!-- Main Golden Gradient Fill -->
+    <text x="260" y="248" text-anchor="middle" font-family="'Trebuchet MS', 'Arial Black', sans-serif" font-weight="900" font-size="60" letter-spacing="2" fill="url(#kdTextGold)" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round">KADİM DİL</text>
+  </g>
+
+  <!-- Subtitle Badge -->
+  <g transform="translate(260, 294)">
+    <rect x="-132" y="-15" width="264" height="30" rx="15" fill="url(#kdPillGrad)" stroke="url(#kdGoldRing)" stroke-width="2"/>
+    <text x="0" y="1" text-anchor="middle" dominant-baseline="central" font-family="'Trebuchet MS', 'Segoe UI', sans-serif" font-weight="800" font-size="13" letter-spacing="2.2" fill="#fff3b0">ATASÖZÜ • DEYİM • KELİME</text>
+  </g>
+</svg>

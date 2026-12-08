@@ -1,0 +1,1022 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { onAuthStateChanged } from 'firebase/auth';
+import {
+  collection,
+  deleteDoc,
+  doc,
+  onSnapshot,
+  setDoc,
+} from 'firebase/firestore';
+import { auth, db, appId } from '../config/firebase.js';
+import { ADMIN_EMAILS } from '../utils/gameUtils.js';
+import { TC, TL } from '../data/kadimDilData.js';
+import {
+  buildAllRings,
+  createQuestionId,
+  foldTurkish,
+  getDefaultCatalog,
+  getNextQuestionIndex,
+  sortCatalogItems,
+} from '../utils/kadimDilUtils.js';
+import { playSfx } from '../utils/kadimDilSound.js';
+import HarfHalkasi from '../components/kadimDil/HarfHalkasi.jsx';
+import CevapAlani from '../components/kadimDil/CevapAlani.jsx';
+import KategoriSecici from '../components/kadimDil/KategoriSecici.jsx';
+import TurSeciciSheet from '../components/kadimDil/TurSeciciSheet.jsx';
+import MikrofonOnayModal from '../components/kadimDil/MikrofonOnayModal.jsx';
+import OyunSonuModal from '../components/kadimDil/OyunSonuModal.jsx';
+import SoruDuzenleModal from '../components/kadimDil/SoruDuzenleModal.jsx';
+import YoneticiPanelModal from '../components/kadimDil/YoneticiPanelModal.jsx';
+import KisayolRehberi from '../components/kadimDil/KisayolRehberi.jsx';
+import './KadimDil.css';
+
+const KADIM_DIL_ADMIN_EMAILS = ADMIN_EMAILS.map((email) =>
+  email.toLowerCase()
+);
+
+const LOCAL_CATALOG_KEY = 'kadim_dil_catalog_v3';
+const LOCAL_IMAGES_KEY = 'kadim_dil_images_v1';
+const QUESTION_INPUT_TIMEOUT_MS = 5000;
+
+function readLocalJson(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeLocalJson(key, data) {
+  try {
+    localStorage.setItem(key, JSON.stringify(data));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export default function KadimDil() {
+  const [cat, setCat] = useState('atasozu');
+  const [roundIndex, setRoundIndex] = useState(0);
+
+  const [catalog, setCatalog] = useState(() =>
+    readLocalJson(LOCAL_CATALOG_KEY, getDefaultCatalog())
+  );
+  const [imageMap, setImageMap] = useState(() =>
+    readLocalJson(LOCAL_IMAGES_KEY, {})
+  );
+
+  const rings = useMemo(
+    () => buildAllRings(catalog, imageMap),
+    [catalog, imageMap]
+  );
+  const catRounds = rings[cat] || [];
+  const safeRoundIndex = Math.min(roundIndex, Math.max(0, catRounds.length - 1));
+  const items = catRounds[safeRoundIndex] || [];
+
+  const [game, setGame] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [answerValue, setAnswerValue] = useState('');
+  const [feedback, setFeedback] = useState(null);
+  const [gameOver, setGameOver] = useState(false);
+  const [ringAnimKey, setRingAnimKey] = useState(0);
+
+  const [muted, setMuted] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheetOriginX, setSheetOriginX] = useState(135);
+  const [micModalOpen, setMicModalOpen] = useState(false);
+  const [hasMic, setHasMic] = useState(false);
+  const [micOn, setMicOn] = useState(false);
+  const [hitKey, setHitKey] = useState('');
+
+  const [toastMsg, setToastMsg] = useState('');
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [adminUserEmail, setAdminUserEmail] = useState('');
+  const [adminPanelOpen, setAdminPanelOpen] = useState(false);
+  const [adminMode, setAdminMode] = useState(false);
+  const [editingItem, setEditingItem] = useState(null);
+  const [editError, setEditError] = useState('');
+  const [editSaving, setEditSaving] = useState(false);
+  const [previewImg, setPreviewImg] = useState('');
+
+  const inputRef = useRef(null);
+  const gameRef = useRef(game);
+  const busyRef = useRef(busy);
+  const mutedRef = useRef(muted);
+  const micOnRef = useRef(micOn);
+  const answerRef = useRef(answerValue);
+  const recRef = useRef(null);
+  const vtRef = useRef(null);
+  const timerRef = useRef(null);
+  const advanceTimerRef = useRef(null);
+  const toastTimerRef = useRef(null);
+  const questionTimerRef = useRef(null);
+  const hasStartedAnswerRef = useRef(false);
+  const submitRef = useRef(null);
+  const finishRef = useRef(null);
+
+  useEffect(() => {
+    gameRef.current = game;
+    busyRef.current = busy;
+    mutedRef.current = muted;
+    micOnRef.current = micOn;
+    answerRef.current = answerValue;
+  }, [game, busy, muted, micOn, answerValue]);
+
+  const sfx = useCallback((name) => {
+    playSfx(name, mutedRef.current);
+  }, []);
+
+  const showToast = useCallback((msg) => {
+    setToastMsg(msg);
+    clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToastMsg(''), 3800);
+  }, []);
+
+  const stopSpeech = useCallback(() => {
+    micOnRef.current = false;
+    setMicOn(false);
+    setHasMic(false);
+    clearTimeout(vtRef.current);
+    if (recRef.current) {
+      try {
+        recRef.current.onend = null;
+        recRef.current.onresult = null;
+        recRef.current.abort();
+      } catch {
+        // Ignore speech recognition abort errors
+      }
+      recRef.current = null;
+    }
+  }, []);
+
+  const stopQuestionCountdown = useCallback(() => {
+    if (questionTimerRef.current) {
+      clearTimeout(questionTimerRef.current);
+      questionTimerRef.current = null;
+    }
+  }, []);
+
+  const markAnswerStarted = useCallback(() => {
+    if (!hasStartedAnswerRef.current) {
+      hasStartedAnswerRef.current = true;
+      stopQuestionCountdown();
+    }
+  }, [stopQuestionCountdown]);
+
+  const startQuestionCountdown = useCallback(() => {
+    stopQuestionCountdown();
+    hasStartedAnswerRef.current = false;
+
+    questionTimerRef.current = setTimeout(() => {
+      questionTimerRef.current = null;
+      const curGame = gameRef.current;
+      if (
+        !curGame ||
+        busyRef.current ||
+        curGame.currentIndex < 0 ||
+        hasStartedAnswerRef.current
+      ) {
+        return;
+      }
+      finishRef.current?.('pass');
+    }, QUESTION_INPUT_TIMEOUT_MS);
+  }, [stopQuestionCountdown]);
+
+  const stopAll = useCallback(() => {
+    clearInterval(timerRef.current);
+    clearTimeout(advanceTimerRef.current);
+    stopQuestionCountdown();
+    stopSpeech();
+    setGame(null);
+    gameRef.current = null;
+    setBusy(false);
+    busyRef.current = false;
+    setGameOver(false);
+    setFeedback(null);
+    setAnswerValue('');
+    hasStartedAnswerRef.current = false;
+  }, [stopQuestionCountdown, stopSpeech]);
+
+  const goHome = useCallback(
+    (keepSheet = false) => {
+      stopAll();
+      if (!keepSheet) {
+        setSheetOpen(false);
+      }
+      setRingAnimKey((k) => k + 1);
+    },
+    [stopAll]
+  );
+
+  // Sync page title
+  useEffect(() => {
+    const prev = document.title;
+    document.title = 'Kadim Dil — Eğitici Oyunlar';
+    return () => {
+      document.title = prev;
+    };
+  }, []);
+
+  // Firebase Auth & Firestore real-time catalog/images listeners
+  useEffect(() => {
+    let unsubAuth = () => {};
+    let unsubCats = () => {};
+    let unsubImgs = () => {};
+
+    try {
+      if (auth) {
+        unsubAuth = onAuthStateChanged(auth, (user) => {
+          const email = user?.email?.toLowerCase() || '';
+          const allowed = Boolean(email && KADIM_DIL_ADMIN_EMAILS.includes(email));
+          setIsAdmin(allowed);
+          setAdminUserEmail(allowed ? email : '');
+          if (!allowed) {
+            setAdminMode(false);
+          }
+        });
+      }
+    } catch {
+      // Auth unavailable
+    }
+
+    try {
+      if (db) {
+        const catsRef = collection(
+          db,
+          'artifacts',
+          appId,
+          'public',
+          'data',
+          'kadim_dil_categories'
+        );
+        unsubCats = onSnapshot(
+          catsRef,
+          (snapshot) => {
+            if (snapshot.empty) return;
+            setCatalog((prev) => {
+              const next = { ...prev };
+              snapshot.forEach((docSnap) => {
+                const data = docSnap.data();
+                if (Array.isArray(data?.items)) {
+                  next[docSnap.id] = sortCatalogItems(data.items);
+                }
+              });
+              writeLocalJson(LOCAL_CATALOG_KEY, next);
+              return next;
+            });
+          },
+          () => {
+            // Firestore read error; localStorage/default catalog stays active
+          }
+        );
+
+        const imgsRef = collection(
+          db,
+          'artifacts',
+          appId,
+          'public',
+          'data',
+          'kadim_dil_images'
+        );
+        unsubImgs = onSnapshot(
+          imgsRef,
+          (snapshot) => {
+            if (snapshot.empty) return;
+            const nextImgs = {};
+            snapshot.forEach((docSnap) => {
+              const data = docSnap.data();
+              if (data?.img) {
+                nextImgs[docSnap.id] = data.img;
+              }
+            });
+            setImageMap(nextImgs);
+            writeLocalJson(LOCAL_IMAGES_KEY, nextImgs);
+          },
+          () => {
+            // Firestore read error; localStorage images stay active
+          }
+        );
+      }
+    } catch {
+      // Firestore unavailable
+    }
+
+    return () => {
+      unsubAuth();
+      unsubCats();
+      unsubImgs();
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      clearInterval(timerRef.current);
+      clearTimeout(advanceTimerRef.current);
+      clearTimeout(toastTimerRef.current);
+      stopQuestionCountdown();
+      stopSpeech();
+    };
+  }, [stopQuestionCountdown, stopSpeech]);
+
+  const endGame = useCallback(() => {
+    clearInterval(timerRef.current);
+    clearTimeout(advanceTimerRef.current);
+    stopQuestionCountdown();
+    stopSpeech();
+    sfx('end');
+    setBusy(true);
+    busyRef.current = true;
+    setGame((prev) => (prev ? { ...prev, currentIndex: -1 } : prev));
+    setGameOver(true);
+  }, [sfx, stopQuestionCountdown, stopSpeech]);
+
+  const moveToNextQuestion = useCallback(
+    (nextGameState) => {
+      const targetGame = nextGameState || gameRef.current;
+      if (!targetGame) return;
+      const nextIdx = getNextQuestionIndex(
+        targetGame.statuses,
+        targetGame.currentIndex
+      );
+      if (nextIdx < 0) {
+        endGame();
+        return;
+      }
+
+      const updated = { ...targetGame, currentIndex: nextIdx };
+      gameRef.current = updated;
+      setGame(updated);
+      setBusy(false);
+      busyRef.current = false;
+      setAnswerValue('');
+      answerRef.current = '';
+      setFeedback(null);
+
+      if (targetGame.currentIndex >= 0 && micOnRef.current && recRef.current) {
+        try {
+          recRef.current.abort();
+        } catch {
+          // Restart handled by onend
+        }
+      }
+      startQuestionCountdown();
+      setTimeout(() => inputRef.current?.focus(), 0);
+    },
+    [endGame, startQuestionCountdown]
+  );
+
+  const finishQuestion = useCallback(
+    (status) => {
+      const curGame = gameRef.current;
+      if (!curGame || busyRef.current || curGame.currentIndex < 0) return;
+
+      stopQuestionCountdown();
+      const updatedStatuses = [...curGame.statuses];
+      updatedStatuses[curGame.currentIndex] = status;
+      const updatedGame = { ...curGame, statuses: updatedStatuses };
+
+      gameRef.current = updatedGame;
+      setGame(updatedGame);
+      setBusy(true);
+      busyRef.current = true;
+
+      sfx(status === 'ok' ? 'ok' : status === 'bad' ? 'bad' : 'pass');
+
+      clearTimeout(advanceTimerRef.current);
+      advanceTimerRef.current = setTimeout(
+        () => moveToNextQuestion(updatedGame),
+        status === 'bad' ? 2000 : status === 'ok' ? 800 : 350
+      );
+    },
+    [moveToNextQuestion, sfx, stopQuestionCountdown]
+  );
+
+  const submitAnswer = useCallback(
+    (overrideVal) => {
+      const curGame = gameRef.current;
+      if (!curGame || busyRef.current || curGame.currentIndex < 0) return;
+      const item = curGame.items[curGame.currentIndex];
+      const raw = typeof overrideVal === 'string' ? overrideVal : answerRef.current;
+      const userFolded = foldTurkish(raw);
+      if (!userFolded) return;
+
+      if (userFolded === foldTurkish(item.a)) {
+        setFeedback({ type: 'ok', text: 'Doğru!' });
+        finishQuestion('ok');
+      } else {
+        setFeedback({ type: 'bad', text: `Cevap: ${item.a}` });
+        finishQuestion('bad');
+      }
+    },
+    [finishQuestion]
+  );
+
+  useEffect(() => {
+    submitRef.current = submitAnswer;
+    finishRef.current = finishQuestion;
+  }, [submitAnswer, finishQuestion]);
+
+  const initSpeechRecognition = useCallback(() => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      setHasMic(false);
+      setMicOn(false);
+      micOnRef.current = false;
+      return;
+    }
+
+    const rec = new SR();
+    rec.lang = 'tr-TR';
+    rec.continuous = true;
+    rec.interimResults = true;
+
+    rec.onresult = (e) => {
+      const curGame = gameRef.current;
+      if (!curGame || busyRef.current || curGame.currentIndex < 0) return;
+
+      let transcript = '';
+      for (let i = 0; i < e.results.length; i += 1) {
+        transcript += `${e.results[i][0].transcript} `;
+      }
+
+      const item = curGame.items[curGame.currentIndex];
+      const expectedWordsCount = item.a.split(' ').length;
+      const clipped = transcript.trim().split(/\s+/).slice(0, expectedWordsCount).join(' ');
+      if (clipped.trim().length > 0) {
+        markAnswerStarted();
+      }
+      setAnswerValue(clipped);
+      answerRef.current = clipped;
+
+      clearTimeout(vtRef.current);
+      if (clipped && clipped.split(' ').length >= expectedWordsCount) {
+        const isFinal = e.results[e.results.length - 1].isFinal;
+        vtRef.current = setTimeout(() => {
+          submitRef.current(clipped);
+        }, isFinal ? 150 : 700);
+      }
+    };
+
+    rec.onend = () => {
+      if (micOnRef.current && gameRef.current) {
+        try {
+          rec.start();
+        } catch {
+          // Ignore already started error
+        }
+      }
+    };
+
+    try {
+      rec.start();
+      recRef.current = rec;
+      micOnRef.current = true;
+      setMicOn(true);
+      setHasMic(true);
+    } catch {
+      recRef.current = null;
+      micOnRef.current = false;
+      setMicOn(false);
+      setHasMic(false);
+    }
+  }, [markAnswerStarted]);
+
+  const startGame = useCallback(
+    async (withVoice) => {
+      stopAll();
+      setSheetOpen(false);
+
+      if (withVoice && navigator.mediaDevices?.getUserMedia) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          stream.getTracks().forEach((t) => t.stop());
+          initSpeechRecognition();
+        } catch {
+          setMicOn(false);
+          setHasMic(false);
+          micOnRef.current = false;
+        }
+      }
+
+      const roundItems = rings[cat]?.[safeRoundIndex] || [];
+      if (!roundItems.length) {
+        showToast('Bu turda oynanacak soru bulunmuyor.');
+        return;
+      }
+
+      const initialGame = {
+        items: roundItems,
+        statuses: roundItems.map(() => ''),
+        currentIndex: -1,
+        timeLeft: TL,
+      };
+
+      sfx('start');
+      gameRef.current = initialGame;
+      setGame(initialGame);
+
+      clearInterval(timerRef.current);
+      timerRef.current = setInterval(() => {
+        setGame((prev) => {
+          if (!prev) return prev;
+          const nextLeft = prev.timeLeft - 1;
+          const nextState = { ...prev, timeLeft: nextLeft };
+          gameRef.current = nextState;
+
+          if (nextLeft <= 10 && nextLeft > 0) {
+            sfx('tick');
+          }
+          if (nextLeft <= 0) {
+            setTimeout(() => endGame(), 0);
+          }
+          return nextState;
+        });
+      }, 1000);
+
+      moveToNextQuestion(initialGame);
+    },
+    [
+      cat,
+      endGame,
+      initSpeechRecognition,
+      moveToNextQuestion,
+      rings,
+      safeRoundIndex,
+      sfx,
+      showToast,
+      stopAll,
+    ]
+  );
+
+  const toggleMic = useCallback(() => {
+    const next = !micOnRef.current;
+    micOnRef.current = next;
+    setMicOn(next);
+    if (recRef.current) {
+      try {
+        if (next) recRef.current.start();
+        else recRef.current.abort();
+      } catch {
+        // Ignore recognition state transition errors
+      }
+    }
+  }, []);
+
+  // Keyboard shortcuts during gameplay
+  useEffect(() => {
+    const flashKey = (k) => {
+      setHitKey(k);
+      setTimeout(() => setHitKey((prev) => (prev === k ? '' : prev)), 160);
+    };
+
+    const handleKeyDown = (e) => {
+      const curGame = gameRef.current;
+      if (!curGame || busyRef.current || curGame.currentIndex < 0) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      const inp = inputRef.current;
+      if (inp && document.activeElement !== inp) {
+        inp.focus();
+      }
+
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        flashKey('Enter');
+        submitRef.current();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        flashKey('Escape');
+        const words = answerRef.current.split(' ');
+        if (words[words.length - 1] === '' && words.length > 1) {
+          words.pop();
+        }
+        words[words.length - 1] = '';
+        const nextVal = words.join(' ');
+        setAnswerValue(nextVal);
+        answerRef.current = nextVal;
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        flashKey(' ');
+        const words = answerRef.current.split(' ');
+        const expectedLen = curGame.items[curGame.currentIndex].a.split(' ').length;
+        if (words[words.length - 1] !== '' && words.length < expectedLen) {
+          const nextVal = `${answerRef.current} `;
+          setAnswerValue(nextVal);
+          answerRef.current = nextVal;
+        }
+      } else if (e.key === 'Tab') {
+        e.preventDefault();
+        flashKey('Tab');
+        finishRef.current('pass');
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  const handleSelectCategory = (nextCat, rect) => {
+    if (nextCat === cat && sheetOpen) {
+      sfx('tab');
+      setSheetOpen(false);
+      return;
+    }
+
+    sfx('tab');
+    if (nextCat !== cat) {
+      setCat(nextCat);
+      setRoundIndex(0);
+      stopAll();
+      setRingAnimKey((k) => k + 1);
+    }
+
+    const sheetWidth = Math.min(window.innerWidth * 0.86, 270);
+    const ox = rect.left + rect.width / 2 - (window.innerWidth - sheetWidth) / 2;
+    setSheetOriginX(ox);
+    setSheetOpen(true);
+    sfx('open');
+  };
+
+  const handleSelectRound = (idx) => {
+    setRoundIndex(idx);
+    sfx('num');
+    goHome(true);
+    setTimeout(() => setSheetOpen(false), 600);
+  };
+
+  // --- ADMIN CRUD OPERATIONS ---
+  const saveCatalogItem = useCallback(
+    async (targetCat, payload) => {
+      const itemId = payload.id || createQuestionId(targetCat);
+      const currentList = Array.isArray(catalog[targetCat])
+        ? catalog[targetCat]
+        : [];
+
+      const sanitizedItem = {
+        id: itemId,
+        h: payload.h,
+        a: payload.a.trim(),
+        q: payload.q.trim(),
+        a0: payload.a0 || payload.a.trim(),
+      };
+
+      const exists = currentList.some((it) => it.id === itemId);
+      const updatedList = sortCatalogItems(
+        exists
+          ? currentList.map((it) => (it.id === itemId ? sanitizedItem : it))
+          : [...currentList, sanitizedItem]
+      );
+
+      const nextCatalog = { ...catalog, [targetCat]: updatedList };
+      const nextImages = { ...imageMap };
+      if (payload.img) {
+        nextImages[itemId] = payload.img;
+      } else {
+        delete nextImages[itemId];
+      }
+
+      setCatalog(nextCatalog);
+      setImageMap(nextImages);
+      writeLocalJson(LOCAL_CATALOG_KEY, nextCatalog);
+      writeLocalJson(LOCAL_IMAGES_KEY, nextImages);
+
+      let cloudOk = false;
+      if (db) {
+        try {
+          const catRef = doc(
+            db,
+            'artifacts',
+            appId,
+            'public',
+            'data',
+            'kadim_dil_categories',
+            targetCat
+          );
+          await setDoc(catRef, {
+            items: updatedList,
+            updatedAt: Date.now(),
+          });
+
+          const imgRef = doc(
+            db,
+            'artifacts',
+            appId,
+            'public',
+            'data',
+            'kadim_dil_images',
+            itemId
+          );
+          if (payload.img) {
+            await setDoc(imgRef, { img: payload.img, updatedAt: Date.now() });
+          } else {
+            await deleteDoc(imgRef).catch(() => {});
+          }
+          cloudOk = true;
+        } catch {
+          cloudOk = false;
+        }
+      }
+
+      return { ok: true, cloud: cloudOk };
+    },
+    [catalog, imageMap]
+  );
+
+  const deleteCatalogItem = useCallback(
+    async (targetCat, itemId) => {
+      const currentList = Array.isArray(catalog[targetCat])
+        ? catalog[targetCat]
+        : [];
+      const updatedList = currentList.filter((it) => it.id !== itemId);
+      const nextCatalog = { ...catalog, [targetCat]: updatedList };
+      const nextImages = { ...imageMap };
+      delete nextImages[itemId];
+
+      setCatalog(nextCatalog);
+      setImageMap(nextImages);
+      writeLocalJson(LOCAL_CATALOG_KEY, nextCatalog);
+      writeLocalJson(LOCAL_IMAGES_KEY, nextImages);
+
+      let cloudOk = false;
+      if (db) {
+        try {
+          const catRef = doc(
+            db,
+            'artifacts',
+            appId,
+            'public',
+            'data',
+            'kadim_dil_categories',
+            targetCat
+          );
+          await setDoc(catRef, {
+            items: updatedList,
+            updatedAt: Date.now(),
+          });
+          await deleteDoc(
+            doc(
+              db,
+              'artifacts',
+              appId,
+              'public',
+              'data',
+              'kadim_dil_images',
+              itemId
+            )
+          ).catch(() => {});
+          cloudOk = true;
+        } catch {
+          cloudOk = false;
+        }
+      }
+
+      return { ok: true, cloud: cloudOk };
+    },
+    [catalog, imageMap]
+  );
+
+  const resetCatalogCategory = useCallback(
+    async (targetCat) => {
+      const defaults = getDefaultCatalog()[targetCat] || [];
+      const nextCatalog = { ...catalog, [targetCat]: defaults };
+      setCatalog(nextCatalog);
+      writeLocalJson(LOCAL_CATALOG_KEY, nextCatalog);
+
+      let cloudOk = false;
+      if (db) {
+        try {
+          await setDoc(
+            doc(
+              db,
+              'artifacts',
+              appId,
+              'public',
+              'data',
+              'kadim_dil_categories',
+              targetCat
+            ),
+            { items: defaults, updatedAt: Date.now() }
+          );
+          cloudOk = true;
+        } catch {
+          cloudOk = false;
+        }
+      }
+
+      return { ok: true, cloud: cloudOk };
+    },
+    [catalog]
+  );
+
+  const handleSaveRingQuickEdit = async ({ q, a, img }) => {
+    if (!editingItem) return;
+    const cleanQ = q.trim();
+    const cleanA = a.trim();
+
+    if (!cleanQ || !cleanA) {
+      setEditError('Soru ve cevap boş olamaz.');
+      return;
+    }
+    if (foldTurkish(cleanA).charAt(0) !== foldTurkish(editingItem.h)) {
+      setEditError(`Cevap ${editingItem.h} harfiyle başlamalı.`);
+      return;
+    }
+
+    setEditSaving(true);
+    setEditError('');
+
+    const res = await saveCatalogItem(cat, {
+      id: editingItem.id,
+      h: editingItem.h,
+      q: cleanQ,
+      a: cleanA,
+      a0: editingItem.a0,
+      img: img || '',
+    });
+
+    setEditSaving(false);
+    setEditingItem(null);
+    setPreviewImg('');
+    goHome(true);
+    showToast(
+      res.cloud
+        ? 'Kaydedildi'
+        : 'Yerel olarak kaydedildi (veritabanı yazma izni yok)'
+    );
+  };
+
+  const isPlaying = Boolean(game);
+  const currentItem =
+    game && game.currentIndex >= 0 ? game.items[game.currentIndex] : null;
+  const activeItems = game ? game.items : items;
+  const activeStatuses = game ? game.statuses : [];
+  const activeIndex = game ? game.currentIndex : -1;
+
+  return (
+    <div
+      className={`kadim-dil-page ${adminMode ? 'adm' : ''}`}
+      style={{ '--th': TC[cat] }}
+      onClick={(e) => {
+        if (!e.target.closest('#sheet, #tabs')) {
+          setSheetOpen(false);
+        }
+        if (game && !e.target.closest('button, input, textarea, select, a')) {
+          inputRef.current?.focus();
+        }
+      }}
+    >
+      <h1>Kadim Dil</h1>
+
+      <Link to="/" className="kd-home-btn" aria-label="Ana Sayfaya Dön">
+        ← Ana Sayfa
+      </Link>
+
+      <div className="top">
+        <span id="tm">{game ? game.timeLeft : TL}</span>
+        <span id="sc">
+          {game ? `✔ ${game.statuses.filter((s) => s === 'ok').length}` : ''}
+        </span>
+        <button
+          className="sec"
+          id="mu"
+          type="button"
+          aria-label="Ses aç/kapat"
+          onClick={() => setMuted((m) => !m)}
+        >
+          {muted ? '🔇' : '🔊'}
+        </button>
+      </div>
+
+      <HarfHalkasi
+        items={activeItems}
+        statuses={activeStatuses}
+        currentIndex={activeIndex}
+        timeLeft={game ? game.timeLeft : TL}
+        isPlaying={isPlaying}
+        cat={cat}
+        roundIndex={safeRoundIndex}
+        ringAnimKey={ringAnimKey}
+        adminMode={adminMode && isAdmin}
+        previewImg={previewImg}
+        onLetterClick={(it) => {
+          setEditError('');
+          setPreviewImg(it.img || '');
+          setEditingItem(it);
+        }}
+      />
+
+      <CevapAlani
+        isPlaying={isPlaying}
+        currentItem={currentItem}
+        itemsLength={items.length}
+        answerValue={answerValue}
+        onAnswerChange={(val) => {
+          setAnswerValue(val);
+          if (val.trim().length > 0) {
+            markAnswerStarted();
+          }
+        }}
+        inputRef={inputRef}
+        feedback={feedback}
+        hasMic={hasMic}
+        micOn={micOn}
+        onStartAskMic={() => {
+          sfx('open');
+          setMicModalOpen(true);
+        }}
+        onPass={() => finishQuestion('pass')}
+        onSubmit={() => submitAnswer()}
+        onToggleMic={toggleMic}
+      />
+
+      <TurSeciciSheet
+        isOpen={sheetOpen}
+        cat={cat}
+        roundCount={catRounds.length}
+        selectedRound={safeRoundIndex}
+        originX={sheetOriginX}
+        onSelectRound={handleSelectRound}
+      />
+
+      <KategoriSecici
+        cat={cat}
+        rings={rings}
+        onSelectCategory={handleSelectCategory}
+      />
+
+      <div id="toast" className={toastMsg ? 'show' : ''}>
+        {toastMsg}
+      </div>
+
+      <button
+        id="lk"
+        type="button"
+        aria-label="Yönetici Paneli"
+        title={isAdmin ? 'Yönetici Paneli' : 'Yönetici Girişi'}
+        onClick={() => setAdminPanelOpen(true)}
+      >
+        {isAdmin ? '🔓' : '🔒'}
+      </button>
+
+      <YoneticiPanelModal
+        isOpen={adminPanelOpen}
+        isAdmin={isAdmin}
+        adminUserEmail={adminUserEmail}
+        adminEmails={KADIM_DIL_ADMIN_EMAILS}
+        catalog={catalog}
+        imageMap={imageMap}
+        activeCat={cat}
+        ringEditMode={adminMode}
+        onToggleRingEditMode={() => {
+          const next = !adminMode;
+          setAdminMode(next);
+          if (next) {
+            setAdminPanelOpen(false);
+            showToast('Halka düzenleme açık: bir harfe tıklayıp düzenleyebilirsin');
+          }
+        }}
+        onClose={() => setAdminPanelOpen(false)}
+        onSaveItem={saveCatalogItem}
+        onDeleteItem={deleteCatalogItem}
+        onResetCategory={resetCatalogCategory}
+      />
+
+      <SoruDuzenleModal
+        key={editingItem ? `${cat}-${editingItem.id}` : 'closed'}
+        item={editingItem}
+        errorMsg={editError}
+        saving={editSaving}
+        onClose={() => {
+          setEditingItem(null);
+          setPreviewImg('');
+        }}
+        onSave={handleSaveRingQuickEdit}
+        onPreviewImg={setPreviewImg}
+      />
+
+      <MikrofonOnayModal
+        isOpen={micModalOpen}
+        onAccept={() => {
+          sfx('num');
+          setMicModalOpen(false);
+          startGame(true);
+        }}
+        onDecline={() => {
+          sfx('num');
+          setMicModalOpen(false);
+          startGame(false);
+        }}
+      />
+
+      <KisayolRehberi hitKey={hitKey} />
+
+      <OyunSonuModal
+        isOpen={gameOver}
+        statuses={activeStatuses}
+        onReplay={() => goHome(false)}
+      />
+    </div>
+  );
+}

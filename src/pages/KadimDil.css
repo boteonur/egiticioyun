@@ -1,0 +1,1599 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&display=swap');
+
+@property --th {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffb02e;
+}
+
+.kadim-dil-page {
+  --bg: #0a0e2e;
+  --sf: #141a52;
+  --tx: #f3f1ff;
+  --mt: #a9b0e6;
+  --ln: #3a4690;
+  --ac: #5d6fff;
+  --ok: #2e9e5b;
+  --ps: #f08a1c;
+  --bd: #d6342c;
+  --th: #ffb02e;
+  --gold: var(--th);
+  color-scheme: dark;
+  transition: --th 0.8s ease;
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  margin: 0;
+  color: var(--tx);
+  font-family: 'Nunito', 'Trebuchet MS', Verdana, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(env(safe-area-inset-top, 0px) + 4px) 10px
+    calc(106px + env(safe-area-inset-bottom, 0px));
+  background:
+    radial-gradient(ellipse 85% 55% at 50% 32%, color-mix(in srgb, var(--th) 42%, transparent), transparent 70%),
+    radial-gradient(circle at 12% 88%, color-mix(in srgb, var(--th) 30%, transparent), transparent 42%),
+    radial-gradient(circle at 92% 8%, color-mix(in srgb, var(--th) 22%, transparent), transparent 38%),
+    radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1.6px) 0 0 / 30px 30px,
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 24px),
+    color-mix(in srgb, var(--th) 20%, #0b0f2c);
+  background-attachment: fixed;
+}
+
+.kadim-dil-page *,
+.kadim-dil-page *::before,
+.kadim-dil-page *::after {
+  box-sizing: border-box;
+}
+
+.kadim-dil-page h1 {
+  position: absolute;
+  left: 14px;
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  margin: 0;
+  font-size: 1.5rem;
+  letter-spacing: 0.06em;
+  background: linear-gradient(#fff3b0, #f5c84b 60%, #e08a12);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 0 #7a4a06) drop-shadow(0 0 14px rgba(245, 200, 75, 0.45));
+}
+
+.kadim-dil-page .kd-home-btn {
+  position: absolute;
+  right: 14px;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-decoration: none;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(6px);
+  transition: background 0.2s, transform 0.15s;
+}
+
+.kadim-dil-page .kd-home-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.kadim-dil-page .kd-home-btn:active {
+  transform: scale(0.95);
+}
+
+@media (max-width: 700px) {
+  .kadim-dil-page h1 {
+    display: none;
+  }
+}
+
+.kadim-dil-page h1,
+.kadim-dil-page #sc,
+.kadim-dil-page .L,
+.kadim-dil-page #q b,
+.kadim-dil-page #msg,
+.kadim-dil-page button,
+.kadim-dil-page #go,
+.kadim-dil-page .tabs button,
+.kadim-dil-page #sheet h3,
+.kadim-dil-page #ov h2,
+.kadim-dil-page .mb h2 {
+  font-family: 'Nunito', 'Segoe UI', 'Trebuchet MS', Verdana, system-ui, sans-serif !important;
+  font-weight: 800 !important;
+}
+
+.kadim-dil-page .top {
+  display: contents;
+}
+
+.kadim-dil-page #tm {
+  display: none;
+}
+
+.kadim-dil-page #sc,
+.kadim-dil-page .sub-hidden {
+  display: none;
+}
+
+.kadim-dil-page .kd-ring {
+  position: relative;
+  width: min(94vw, calc(100svh - 345px), 820px);
+  min-width: 200px;
+  aspect-ratio: 1;
+  margin: 2px 0;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--th) 22%, transparent) 0, transparent 68%);
+}
+
+@media (min-width: 800px) {
+  .kadim-dil-page .kd-ring {
+    width: min(calc(100vw - 420px), calc(100svh - 315px), 820px);
+  }
+}
+
+@media (min-width: 1251px) {
+  .kadim-dil-page .kd-ring {
+    width: min(calc(100vw - 520px), calc(100svh - 290px), 820px);
+  }
+}
+
+.kadim-dil-page .kd-ring::before {
+  content: "";
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  border: 0;
+  box-shadow:
+    0 0 50px color-mix(in srgb, var(--th) 20%, transparent),
+    inset 0 0 70px color-mix(in srgb, var(--th) 24%, transparent);
+  animation: kd-spin 80s linear infinite;
+}
+
+.kadim-dil-page .tp {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.kadim-dil-page .tb {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.1);
+  stroke-width: 1.4;
+}
+
+.kadim-dil-page .ta {
+  fill: none;
+  stroke: var(--th);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-dasharray: 276.46;
+  transition: stroke-dashoffset 1s linear, stroke 0.4s;
+  filter: drop-shadow(0 0 1.6px var(--th));
+}
+
+.kadim-dil-page .ta.warn {
+  stroke: var(--bd);
+  filter: drop-shadow(0 0 2px var(--bd));
+}
+
+.kadim-dil-page .qtb {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.12);
+  stroke-width: 1.9;
+}
+
+.kadim-dil-page .qta {
+  fill: none;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+}
+
+.kadim-dil-page .qta.live {
+  transition: stroke-dashoffset 1s linear, stroke 1s linear;
+}
+
+.kadim-dil-page .L {
+  position: absolute;
+  width: 10.5%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(12px, 4.2vw, 28px);
+  background: radial-gradient(circle at 32% 25%, #8fa0ff, #3b46c9 55%, #161d66);
+  border: 3px solid rgba(255, 255, 255, 0.4);
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 4px 0 #0c1040, 0 8px 14px rgba(0, 0, 0, 0.45);
+  transition: background 0.3s, transform 0.25s;
+  z-index: 1;
+}
+
+.kadim-dil-page .L.ok {
+  background: radial-gradient(circle at 32% 25%, #8af5b0, #22c55e 55%, #0b6b31);
+  box-shadow: 0 4px 0 #064d22, 0 0 18px rgba(34, 197, 94, 0.6);
+}
+
+.kadim-dil-page .L.pass {
+  background: radial-gradient(circle at 32% 25%, #ffd08a, #ff9f1c 55%, #a8520a);
+  box-shadow: 0 4px 0 #7a3a06, 0 0 18px rgba(255, 159, 28, 0.6);
+}
+
+.kadim-dil-page .L.bad {
+  background: radial-gradient(circle at 32% 25%, #ff9a9a, #ef4444 55%, #8f1414);
+  box-shadow: 0 4px 0 #6b0e0e, 0 0 18px rgba(239, 68, 68, 0.6);
+}
+
+.kadim-dil-page .L.cur {
+  transform: translate(-50%, -50%) scale(1.3);
+  outline: 0;
+  border-color: var(--gold);
+  z-index: 2;
+}
+
+.kadim-dil-page .L.cur:not(.ok):not(.pass):not(.bad) {
+  animation: kd-glow 1.3s ease-in-out infinite;
+}
+
+.kadim-dil-page .L.cur.ok,
+.kadim-dil-page .L.cur.pass {
+  animation: kd-bump 0.5s;
+}
+
+.kadim-dil-page .L.cur.bad {
+  animation: kd-shake 0.45s;
+}
+
+.kadim-dil-page .kd-ring.in {
+  animation: kd-swap 0.6s cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+
+.kadim-dil-page .kd-ring.in .L {
+  animation: kd-pop2 0.4s both;
+  animation-delay: calc(var(--i) * 30ms);
+}
+
+.kadim-dil-page.adm .L {
+  cursor: pointer;
+}
+
+.kadim-dil-page.adm .L:hover {
+  filter: brightness(1.25);
+}
+
+.kadim-dil-page .core {
+  position: absolute;
+  inset: 15.2%;
+  border-radius: 50%;
+  border: 3px solid var(--th);
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--th) 25%, #2a3590), #0d1240 75%);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--th) 16%, transparent),
+    0 0 50px color-mix(in srgb, var(--th) 40%, transparent),
+    inset 0 0 40px rgba(0, 0, 0, 0.55);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 10%;
+  overflow: hidden;
+}
+
+.kadim-dil-page .core img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.kadim-dil-page .core:has(img) {
+  padding: 0;
+}
+
+.kadim-dil-page .core .em {
+  font-size: min(14vw, 6rem);
+}
+
+.kadim-dil-page .core small {
+  color: #c9cffc;
+  font-size: clamp(0.75rem, 2.6vw, 1.1rem);
+}
+
+.kadim-dil-page #q {
+  max-width: min(94vw, 680px);
+  text-align: center;
+  min-height: 0;
+  margin: 2px 0 6px;
+  line-height: 1.35;
+  background: rgba(20, 26, 82, 0.72);
+  border: 1px solid color-mix(in srgb, var(--th) 55%, transparent);
+  border-radius: 18px;
+  padding: 8px 16px;
+  font-size: 1rem;
+  font-weight: 600;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+
+.kadim-dil-page #q:empty {
+  display: none;
+}
+
+.kadim-dil-page #q b {
+  font-size: 1.5em;
+  color: var(--gold);
+  margin-right: 4px;
+}
+
+.kadim-dil-page .kd-answer-slot {
+  width: 100%;
+  max-width: min(96vw, 940px);
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 2px 0;
+}
+
+.kadim-dil-page #boxes {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: clamp(5px, 0.9vw, 10px);
+  justify-content: center;
+  justify-content: safe center;
+  align-items: center;
+  width: 100%;
+  max-width: min(96vw, 940px);
+  min-height: 48px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  cursor: text;
+  padding: 2px 4px;
+}
+
+.kadim-dil-page #boxes::-webkit-scrollbar {
+  display: none;
+}
+
+.kadim-dil-page .bx {
+  flex: 0 1 auto;
+  min-width: 3ch;
+  text-align: center;
+  font-size: clamp(0.85rem, 1.8vw, 1.25rem);
+  padding: 4px clamp(6px, 0.9vw, 10px);
+  min-height: 36px;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  border-bottom: 5px solid rgba(255, 255, 255, 0.3);
+  border-radius: 12px;
+  color: #fff;
+  font-weight: 800;
+}
+
+.kadim-dil-page .bx.on {
+  border-color: var(--gold);
+  background: rgba(245, 200, 75, 0.14);
+  box-shadow: 0 0 18px rgba(245, 200, 75, 0.45);
+}
+
+.kadim-dil-page #inp {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 1px;
+  height: 1px;
+}
+
+.kadim-dil-page #msg {
+  min-height: 1.3em;
+  font-size: clamp(1rem, 2.2vw, 1.3rem);
+  text-align: center;
+  padding: 4px 12px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+.kadim-dil-page .row {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.kadim-dil-page button {
+  font: inherit;
+  letter-spacing: 0.03em;
+  border: 0;
+  border-radius: 999px;
+  padding: 11px 26px;
+  font-size: 1.1rem;
+  color: #3a2300;
+  background: linear-gradient(#ffe58a, #f5a623);
+  box-shadow: 0 5px 0 #b5760d, 0 10px 18px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.12s, filter 0.2s;
+}
+
+.kadim-dil-page button:hover {
+  filter: brightness(1.1);
+}
+
+.kadim-dil-page button:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #b5760d, 0 3px 8px rgba(0, 0, 0, 0.4);
+}
+
+.kadim-dil-page button:focus-visible,
+.kadim-dil-page #boxes:focus-visible {
+  outline: 3px solid var(--tx);
+  outline-offset: 2px;
+}
+
+.kadim-dil-page .row button:not(#go) {
+  padding: 9px 22px;
+  font-size: 1rem;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: none;
+}
+
+.kadim-dil-page .row button:not(#go):hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.kadim-dil-page .row button:not(#go):active {
+  transform: scale(0.97);
+  box-shadow: none;
+}
+
+.kadim-dil-page .row button.ps {
+  color: color-mix(in srgb, var(--th) 75%, #fff);
+  border-color: color-mix(in srgb, var(--th) 60%, transparent);
+}
+
+.kadim-dil-page .row button.mic.live {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: #ef4444;
+  color: #fff;
+}
+
+.kadim-dil-page #go {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  font-size: 1.7rem;
+  letter-spacing: 0.1em;
+  padding: 10px 38px 10px 12px;
+  background: linear-gradient(#fff0a8, #ffc83d 45%, #f09a12);
+  animation: kd-beat 1.6s ease-in-out infinite, kd-ping 1.6s ease-out infinite;
+}
+
+.kadim-dil-page #go .pl {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  margin-right: 16px;
+  display: grid;
+  place-items: center;
+  font-size: 1.2rem;
+  padding-left: 4px;
+  letter-spacing: 0;
+  color: #ffd75e;
+  background: radial-gradient(circle at 32% 25%, #6b3d00, #2a1700);
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.25), 0 3px 6px rgba(0, 0, 0, 0.4);
+}
+
+.kadim-dil-page #go::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -70%;
+  width: 35%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+  transform: skewX(-20deg);
+  animation: kd-shine 2.6s ease-in-out infinite;
+}
+
+.kadim-dil-page .sub {
+  flex-basis: 100%;
+  text-align: center;
+  color: var(--mt);
+  font-size: 0.85rem;
+  font-weight: 800;
+  margin-top: 6px;
+}
+
+.kadim-dil-page .tabs {
+  position: fixed;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  width: min(calc(100vw - 120px), 460px);
+  display: flex;
+  padding: 6px;
+  gap: 0;
+  border-radius: 30px;
+  overflow: hidden;
+  background: rgba(10, 14, 40, 0.62);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  z-index: 4;
+}
+
+.kadim-dil-page .tabs::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 6px;
+  width: calc((100% - 12px) / 3);
+  border-radius: 24px;
+  background: var(--cc);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--cc) 60%, transparent);
+  transform: translateX(calc(var(--i, 0) * 100%));
+  transition: transform 0.45s cubic-bezier(0.34, 1.35, 0.5, 1), background 0.4s, box-shadow 0.4s;
+}
+
+.kadim-dil-page .tabs button,
+.kadim-dil-page .tabs button.sel {
+  flex: 1;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  justify-content: safe center;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: none;
+  box-shadow: none;
+  transform: none;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 1rem;
+  transition: color 0.3s;
+}
+
+.kadim-dil-page .tabs button.sel {
+  color: #1b1230;
+}
+
+.kadim-dil-page .tabs button:hover {
+  filter: none;
+  color: #fff;
+}
+
+.kadim-dil-page .tabs button.sel:hover {
+  color: #1b1230;
+}
+
+.kadim-dil-page .tabs button:active {
+  transform: scale(0.96);
+  box-shadow: none;
+}
+
+.kadim-dil-page .tabs .ic,
+.kadim-dil-page .tabs button.sel .ic {
+  width: auto;
+  height: auto;
+  background: none;
+  box-shadow: none;
+  transform: none;
+  font-size: 1.25rem;
+}
+
+.kadim-dil-page .tabs .bd {
+  display: none;
+}
+
+.kadim-dil-page #sheet {
+  --cc: #ffb02e;
+  position: fixed;
+  left: 50%;
+  bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  width: min(86vw, 270px);
+  padding: 10px 8px;
+  border-radius: 22px;
+  overflow: visible;
+  max-height: none;
+  opacity: 0;
+  pointer-events: none;
+  border: 2px solid var(--cc);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--cc) 32%, #141a52), #141a52 72%);
+  backdrop-filter: blur(10px);
+  box-shadow:
+    0 0 44px color-mix(in srgb, var(--cc) 45%, transparent),
+    0 22px 50px rgba(0, 0, 0, 0.6);
+  transform: translate(-50%, 0) scale(0);
+  transition: transform 0.5s cubic-bezier(0.34, 1.7, 0.5, 1), opacity 0.15s;
+  z-index: 5;
+}
+
+.kadim-dil-page #sheet.open {
+  transform: translate(-50%, 0) scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.kadim-dil-page #sheet::after {
+  content: "";
+  position: absolute;
+  bottom: -14px;
+  left: calc(var(--ox, 50%) - 14px);
+  width: 28px;
+  height: 14px;
+  background: var(--cc);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.kadim-dil-page #sheet h3 {
+  margin: 0 0 2px;
+  font-size: 0.8rem;
+  text-align: center;
+  color: var(--cc);
+  letter-spacing: 0.04em;
+}
+
+.kadim-dil-page .nums {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+  max-height: 26vh;
+  overflow-y: auto;
+  padding: 12px 10px;
+}
+
+.kadim-dil-page .nums button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 0.85rem;
+  color: #fff;
+  background: radial-gradient(circle at 32% 25%, #8fa0ff, #3b46c9 55%, #161d66);
+  border: 1.5px solid rgba(245, 200, 75, 0.55);
+  box-shadow: 0 4px 0 #0c1040;
+  transform: scale(0.4);
+  opacity: 0;
+  transition: background 0.25s, color 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+
+.kadim-dil-page #sheet.open .nums button {
+  animation: kd-pop 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) forwards;
+  animation-delay: calc(var(--i) * 45ms + 120ms);
+}
+
+.kadim-dil-page .nums button.sel {
+  color: #2a1500;
+  background: radial-gradient(circle at 32% 25%, #fff, var(--cc) 65%);
+  border-color: #fff;
+  box-shadow:
+    0 3px 0 color-mix(in srgb, var(--cc) 45%, #000),
+    0 0 0 3px color-mix(in srgb, var(--cc) 35%, transparent),
+    0 0 10px var(--cc);
+}
+
+.kadim-dil-page #mu,
+.kadim-dil-page #lk {
+  position: fixed;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: none;
+  font-size: 1rem;
+  z-index: 6;
+  opacity: 0.65;
+  color: #fff;
+  transition: opacity 0.2s;
+}
+
+.kadim-dil-page #mu {
+  left: 14px;
+}
+
+.kadim-dil-page #lk {
+  right: 14px;
+}
+
+.kadim-dil-page #mu:hover,
+.kadim-dil-page #lk:hover {
+  opacity: 1;
+  filter: none;
+}
+
+.kadim-dil-page #mu:active,
+.kadim-dil-page #lk:active {
+  transform: scale(0.93);
+  box-shadow: none;
+}
+
+.kadim-dil-page .keys {
+  position: fixed;
+  left: 26px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 178px;
+  padding: 2px 0 2px 16px;
+  background: none;
+  backdrop-filter: none;
+  border: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0;
+  box-shadow: none;
+  opacity: 0.55;
+  transition: opacity 0.3s;
+  z-index: 3;
+}
+
+.kadim-dil-page .keys:hover {
+  opacity: 0.9;
+}
+
+.kadim-dil-page .keys h4 {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: none;
+  color: color-mix(in srgb, var(--th) 70%, #fff);
+  opacity: 0.8;
+  margin: 0 0 12px;
+}
+
+.kadim-dil-page .k {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 11px 0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.62);
+  line-height: 1.2;
+}
+
+.kadim-dil-page .k kbd {
+  flex: none;
+  min-width: 0;
+  text-align: center;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow: none;
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+
+.kadim-dil-page .k.hit kbd {
+  transform: none;
+  color: #fff;
+  background: color-mix(in srgb, var(--th) 30%, transparent);
+  border-color: var(--th);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--th) 55%, transparent);
+}
+
+@media (max-width: 799px) {
+  .kadim-dil-page .keys {
+    display: none;
+  }
+}
+
+.kadim-dil-page #ov {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 14, 24, 0.82);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 9;
+}
+
+.kadim-dil-page #ov > div {
+  background: linear-gradient(#2a3590, #141a52);
+  border: 3px solid var(--gold);
+  color: #fff;
+  box-shadow: 0 0 60px rgba(245, 200, 75, 0.4);
+  padding: 24px;
+  border-radius: 16px;
+  text-align: center;
+  max-width: 90vw;
+}
+
+.kadim-dil-page #ov h2 {
+  color: var(--gold);
+  font-size: 2rem;
+  margin: 0 0 6px;
+}
+
+.kadim-dil-page #ov p {
+  margin: 0 0 16px;
+  font-weight: 700;
+}
+
+.kadim-dil-page #mm,
+.kadim-dil-page #ed {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6, 9, 30, 0.78);
+  backdrop-filter: blur(6px);
+  z-index: 20;
+}
+
+.kadim-dil-page #mm.show,
+.kadim-dil-page #ed.show {
+  display: flex;
+}
+
+.kadim-dil-page .mb {
+  width: min(92vw, 440px);
+  padding: 26px 24px;
+  border-radius: 28px;
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--th) 30%, #1c2670), #141a52 70%);
+  border: 2px solid var(--th);
+  box-shadow: 0 0 60px color-mix(in srgb, var(--th) 50%, transparent);
+  animation: kd-pop3 0.45s cubic-bezier(0.34, 1.6, 0.5, 1);
+}
+
+.kadim-dil-page .mb .mi {
+  font-size: 2.8rem;
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 32% 25%, rgba(255, 255, 255, 0.8), var(--th) 65%);
+  animation: kd-beat 1.4s ease-in-out infinite;
+}
+
+.kadim-dil-page .mb h2 {
+  font-size: 1.6rem;
+  margin: 0 0 8px;
+  color: var(--th);
+}
+
+.kadim-dil-page .mb p {
+  line-height: 1.45;
+  color: #dfe3ff;
+  font-weight: 600;
+  margin: 0;
+}
+
+.kadim-dil-page .mb .bt {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.kadim-dil-page .mb .bt button {
+  box-shadow: none;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+
+.kadim-dil-page .mb #mYes,
+.kadim-dil-page .mb #edS {
+  background: var(--th);
+  color: #1b1230;
+  border-color: var(--th);
+}
+
+.kadim-dil-page .mb label {
+  display: block;
+  text-align: left;
+  font-weight: 800;
+  font-size: 0.8rem;
+  margin-top: 12px;
+  color: #c9cffc;
+}
+
+.kadim-dil-page .mb textarea,
+.kadim-dil-page .mb input[type="text"] {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+}
+
+.kadim-dil-page .mb .ep {
+  margin-top: 12px;
+  text-align: left;
+  color: #c9cffc;
+  font-size: 0.85rem;
+}
+
+.kadim-dil-page .mb .ep img {
+  display: none;
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 50%;
+  margin-bottom: 8px;
+  border: 2px solid var(--th);
+}
+
+.kadim-dil-page #edm {
+  min-height: 1.2em;
+  margin-top: 8px;
+  font-weight: 800;
+  color: #ff9a9a;
+  font-size: 0.85rem;
+}
+
+.kadim-dil-page #toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 10px);
+  max-width: 86vw;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: rgba(10, 14, 40, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.3s;
+  z-index: 30;
+  text-align: center;
+}
+
+.kadim-dil-page #toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@keyframes kd-pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes kd-pop2 {
+  from {
+    opacity: 0;
+    scale: 0.2;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes kd-pop3 {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes kd-bump {
+  50% {
+    transform: translate(-50%, -50%) scale(1.75);
+  }
+}
+
+@keyframes kd-shake {
+  20%,
+  60% {
+    transform: translate(-60%, -50%) scale(1.3);
+  }
+  40%,
+  80% {
+    transform: translate(-40%, -50%) scale(1.3);
+  }
+}
+
+@keyframes kd-swap {
+  from {
+    transform: rotate(-25deg) scale(0.7);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes kd-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes kd-glow {
+  50% {
+    box-shadow:
+      0 0 0 6px color-mix(in srgb, var(--th) 40%, transparent),
+      0 0 30px 6px color-mix(in srgb, var(--th) 75%, transparent);
+  }
+}
+
+@keyframes kd-beat {
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes kd-shine {
+  0% {
+    left: -70%;
+  }
+  55%,
+  100% {
+    left: 130%;
+  }
+}
+
+@keyframes kd-ping {
+  from {
+    box-shadow: 0 7px 0 #b5760d, 0 0 0 0 rgba(245, 200, 75, 0.7);
+  }
+  to {
+    box-shadow: 0 7px 0 #b5760d, 0 0 0 34px rgba(245, 200, 75, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kadim-dil-page * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* --- Quick Edit & Admin Panel Styles --- */
+.kadim-dil-page .kd-ep-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.kadim-dil-page .kd-mini-btn {
+  padding: 6px 12px !important;
+  font-size: 0.8rem !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #fff !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: none !important;
+}
+
+.kadim-dil-page .kd-mini-btn:hover {
+  background: rgba(255, 255, 255, 0.16) !important;
+}
+
+.kadim-dil-page .kd-mini-btn.active {
+  background: var(--th) !important;
+  color: #1b1230 !important;
+  border-color: var(--th) !important;
+}
+
+.kadim-dil-page .kd-danger-btn {
+  background: rgba(239, 68, 68, 0.25) !important;
+  border-color: #ef4444 !important;
+  color: #fecaca !important;
+}
+
+.kadim-dil-page .kd-admin-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(6, 9, 30, 0.82);
+  backdrop-filter: blur(8px);
+}
+
+.kadim-dil-page .kd-admin-card {
+  position: relative;
+  width: min(96vw, 760px);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  border-radius: 26px;
+  color: #fff;
+  background: linear-gradient(165deg, color-mix(in srgb, var(--th) 20%, #1c256d), #111647 72%);
+  border: 2px solid var(--th);
+  box-shadow: 0 0 60px color-mix(in srgb, var(--th) 40%, transparent), 0 24px 60px rgba(0, 0, 0, 0.6);
+  animation: kd-pop3 0.32s cubic-bezier(0.34, 1.4, 0.5, 1);
+  overflow: hidden;
+}
+
+.kadim-dil-page .kd-admin-login {
+  width: min(92vw, 420px);
+  text-align: center;
+}
+
+.kadim-dil-page .kd-admin-badge {
+  display: inline-block;
+  align-self: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  background: color-mix(in srgb, var(--th) 25%, transparent);
+  color: var(--th);
+  border: 1px solid color-mix(in srgb, var(--th) 55%, transparent);
+  margin-bottom: 10px;
+}
+
+.kadim-dil-page .kd-admin-card h2 {
+  margin: 0 0 6px;
+  font-size: 1.5rem;
+  color: var(--th);
+}
+
+.kadim-dil-page .kd-admin-sub {
+  margin: 0 0 16px;
+  font-size: 0.88rem;
+  color: #cfd4ff;
+  line-height: 1.4;
+}
+
+.kadim-dil-page .kd-admin-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: none;
+  font-size: 1rem;
+  display: grid;
+  place-items: center;
+}
+
+.kadim-dil-page .kd-admin-close.inline {
+  position: static;
+}
+
+.kadim-dil-page .kd-admin-card label {
+  display: block;
+  text-align: left;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #c9cffc;
+  margin-top: 10px;
+}
+
+.kadim-dil-page .kd-admin-card input[type="text"],
+.kadim-dil-page .kd-admin-card input[type="email"],
+.kadim-dil-page .kd-admin-card input[type="password"],
+.kadim-dil-page .kd-admin-card input[type="search"],
+.kadim-dil-page .kd-admin-card select,
+.kadim-dil-page .kd-admin-card textarea {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(10, 14, 42, 0.65);
+  color: #fff;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.kadim-dil-page .kd-admin-login-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.kadim-dil-page .kd-admin-login-actions button {
+  width: 100%;
+  box-shadow: none;
+}
+
+.kadim-dil-page .kd-admin-login-actions button:not(.sec) {
+  background: var(--th);
+  color: #1b1230;
+}
+
+.kadim-dil-page .kd-admin-login-actions button.sec {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+}
+
+.kadim-dil-page .kd-admin-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.kadim-dil-page .kd-admin-user {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #8af5b0;
+}
+
+.kadim-dil-page .kd-admin-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.kadim-dil-page .kd-admin-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.kadim-dil-page .kd-admin-tabs button {
+  flex: 1;
+  min-width: 110px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  font-size: 0.92rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #dfe3ff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: none;
+}
+
+.kadim-dil-page .kd-admin-tabs button.sel {
+  background: var(--cc);
+  color: #1b1230;
+  border-color: #fff;
+}
+
+.kadim-dil-page .kd-count {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.kadim-dil-page .kd-admin-alert {
+  margin: 8px 0;
+  padding: 9px 14px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.kadim-dil-page .kd-admin-alert.error {
+  background: rgba(239, 68, 68, 0.22);
+  border: 1px solid rgba(239, 68, 68, 0.6);
+  color: #fecaca;
+}
+
+.kadim-dil-page .kd-admin-alert.success {
+  background: rgba(34, 197, 94, 0.22);
+  border: 1px solid rgba(34, 197, 94, 0.6);
+  color: #bbf7d0;
+}
+
+.kadim-dil-page .kd-admin-alert.info {
+  background: rgba(93, 111, 255, 0.22);
+  border: 1px solid rgba(93, 111, 255, 0.6);
+  color: #dbeafe;
+}
+
+.kadim-dil-page .kd-admin-toolbar {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 8px;
+  margin-bottom: 12px;
+  align-items: center;
+}
+
+.kadim-dil-page .kd-admin-toolbar input,
+.kadim-dil-page .kd-admin-toolbar select {
+  margin-top: 0;
+}
+
+.kadim-dil-page .kd-add-btn {
+  padding: 9px 16px;
+  font-size: 0.9rem;
+  border-radius: 12px;
+  background: var(--th);
+  color: #1b1230;
+  box-shadow: none;
+  white-space: nowrap;
+}
+
+.kadim-dil-page .kd-admin-list {
+  flex: 1;
+  min-height: 220px;
+  max-height: 46vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 4px;
+}
+
+.kadim-dil-page .kd-admin-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.kadim-dil-page .kd-admin-letter {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.95rem;
+  color: #fff;
+  background: radial-gradient(circle at 32% 25%, #8fa0ff, #3b46c9 65%);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+}
+
+.kadim-dil-page .kd-admin-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.kadim-dil-page .kd-admin-ans {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 0.94rem;
+  color: #fff;
+}
+
+.kadim-dil-page .kd-img-tag {
+  font-size: 0.72rem;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--th) 25%, transparent);
+  color: var(--th);
+  font-weight: 700;
+}
+
+.kadim-dil-page .kd-admin-que {
+  font-size: 0.8rem;
+  color: #c9cffc;
+  margin-top: 2px;
+  line-height: 1.3;
+}
+
+.kadim-dil-page .kd-admin-thumb {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid var(--th);
+  flex: none;
+}
+
+.kadim-dil-page .kd-admin-row-actions {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+
+.kadim-dil-page .kd-admin-empty {
+  text-align: center;
+  padding: 28px 12px;
+  color: #a9b0e6;
+  font-weight: 700;
+}
+
+.kadim-dil-page .kd-admin-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 0.8rem;
+  color: #a9b0e6;
+  font-weight: 700;
+}
+
+.kadim-dil-page .kd-reset-confirm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.kadim-dil-page .kd-admin-form {
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.kadim-dil-page .kd-admin-form-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.kadim-dil-page .kd-admin-form-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #fff;
+}
+
+.kadim-dil-page .kd-admin-form-grid {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 10px;
+}
+
+.kadim-dil-page .kd-admin-img-box {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px dashed rgba(255, 255, 255, 0.25);
+}
+
+.kadim-dil-page .kd-admin-img-preview {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  border: 2px solid var(--th);
+  background: #0d1240;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex: none;
+  font-size: 1.8rem;
+}
+
+.kadim-dil-page .kd-admin-img-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.kadim-dil-page .kd-admin-img-controls {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kadim-dil-page .kd-admin-img-controls label {
+  margin-top: 0;
+}
+
+.kadim-dil-page .kd-admin-form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.kadim-dil-page .kd-admin-form-actions button {
+  flex: 1;
+  box-shadow: none;
+  border-radius: 14px;
+  padding: 10px 16px;
+  font-size: 0.95rem;
+}
+
+.kadim-dil-page .kd-admin-form-actions button:not(.sec) {
+  background: var(--th);
+  color: #1b1230;
+}
+
+.kadim-dil-page .kd-admin-form-actions button.sec {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+@media (max-width: 600px) {
+  .kadim-dil-page .kd-admin-toolbar {
+    grid-template-columns: 1fr;
+  }
+  .kadim-dil-page .kd-admin-form-grid,
+  .kadim-dil-page .kd-admin-img-box {
+    grid-template-columns: 1fr;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .kadim-dil-page .kd-admin-img-preview {
+    align-self: center;
+  }
+  .kadim-dil-page .kd-admin-row {
+    flex-wrap: wrap;
+  }
+}
