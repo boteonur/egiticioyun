@@ -97,6 +97,10 @@ export default function HarfHalkasi({
   onLetterClick,
 }) {
   const n = items.length;
+  const orbSize =
+    n > 2
+      ? Math.min(12, Number((88 * Math.sin(Math.PI / n)).toFixed(3)))
+      : 12;
   const currentItem = currentIndex >= 0 ? items[currentIndex] : null;
   const dashOffset = getTimerDashoffset(isPlaying ? timeLeft : TL, TL);
   const isWarn = isPlaying && timeLeft <= 10;
@@ -281,6 +285,7 @@ export default function HarfHalkasi({
     <div
       key={ringAnimKey}
       className={`kd-ring ${!isPlaying ? 'in' : ''}`}
+      style={{ '--orb': orbSize }}
     >
       {items.map((it, i) => {
         const angle = -Math.PI / 2 + (2 * Math.PI * i) / n;

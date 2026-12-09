@@ -134,6 +134,7 @@
   width: min(94vw, calc(100svh - 210px), 820px);
   min-width: 240px;
   aspect-ratio: 1;
+  container-type: inline-size;
   margin: 2px 0;
   border: 0;
   outline: 0;
@@ -214,7 +215,7 @@
 
 .kadim-dil-page .L {
   position: absolute;
-  width: 10.5%;
+  width: calc(var(--orb, 10.5) * 1%);
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border-radius: 50%;
@@ -222,9 +223,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: clamp(12px, 4.2vw, 28px);
+  font-size: clamp(10px, calc(var(--orb, 10.5) * 0.48cqw), 26px);
   background: radial-gradient(circle at 32% 25%, #8fa0ff, #3b46c9 55%, #161d66);
-  border: 3px solid rgba(255, 255, 255, 0.4);
+  border: clamp(1.5px, 0.4cqw, 3px) solid rgba(255, 255, 255, 0.4);
   text-shadow: 0 2px 3px rgba(0, 0, 0, 0.5);
   box-shadow: 0 4px 0 #0c1040, 0 8px 14px rgba(0, 0, 0, 0.45);
   transition: background 0.3s, transform 0.25s;
