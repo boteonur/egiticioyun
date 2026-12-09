@@ -73,13 +73,13 @@ export default function VisitorCounterButton() {
 
   return (
     <>
-      <div className="mt-10 flex justify-center">
+      <div className="fixed bottom-4 right-4 z-40">
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Ziyaretçi İstatistikleri"
           title="Ziyaretçi İstatistikleri"
-          className="group inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/80 hover:bg-white text-gray-400 hover:text-gray-700 border border-gray-200/80 shadow-sm hover:shadow transition-all"
+          className="group inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/85 hover:bg-white text-gray-400 hover:text-gray-700 border border-gray-200/80 shadow-sm hover:shadow transition-all"
         >
           <BarChart3 size={16} className="group-hover:scale-110 transition-transform" />
         </button>
