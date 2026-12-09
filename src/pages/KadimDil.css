@@ -682,6 +682,7 @@
 .kadim-dil-page .tabs button,
 .kadim-dil-page .tabs button.sel {
   flex: 1;
+  min-width: 0;
   position: relative;
   z-index: 1;
   display: flex;
@@ -691,7 +692,7 @@
   align-items: center;
   gap: 8px;
   height: 46px;
-  padding: 0;
+  padding: 0 6px;
   border: 0;
   border-radius: 24px;
   background: none;
@@ -699,6 +700,7 @@
   transform: none;
   color: rgba(255, 255, 255, 0.7);
   font-size: 1rem;
+  white-space: nowrap;
   transition: color 0.3s;
 }
 
@@ -732,6 +734,56 @@
 
 .kadim-dil-page .tabs .bd {
   display: none;
+}
+
+@media (max-width: 540px) {
+  .kadim-dil-page #mu {
+    left: 10px;
+    width: 34px;
+    height: 34px;
+    font-size: 0.9rem;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .kadim-dil-page #lk {
+    right: 10px;
+    width: 34px;
+    height: 34px;
+    font-size: 0.9rem;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .kadim-dil-page .tabs {
+    width: min(calc(100vw - 104px), 460px);
+    padding: 5px;
+    border-radius: 26px;
+  }
+
+  .kadim-dil-page .tabs::before {
+    top: 5px;
+    bottom: 5px;
+    left: 5px;
+    width: calc((100% - 10px) / 3);
+    border-radius: 21px;
+  }
+
+  .kadim-dil-page .tabs button,
+  .kadim-dil-page .tabs button.sel {
+    flex-direction: column;
+    gap: 2px;
+    height: 48px;
+    padding: 2px 4px;
+    font-size: clamp(0.68rem, 3vw, 0.82rem);
+    letter-spacing: 0.01em;
+    line-height: 1.1;
+    border-radius: 21px;
+  }
+
+  .kadim-dil-page .tabs .ic,
+  .kadim-dil-page .tabs button.sel .ic {
+    font-size: 1rem;
+    line-height: 1;
+  }
 }
 
 .kadim-dil-page #sheet {
