@@ -1,15 +1,20 @@
-const SHORTCUTS = [
-  { key: 'Escape', label: 'Esc', desc: 'Kelimeyi sil' },
-  { key: ' ', label: 'Space', desc: 'Diğer kelimeye geç' },
-  { key: 'Enter', label: 'Enter', desc: 'Cevabı gönder' },
-  { key: 'Tab', label: 'Tab', desc: 'Pas geç' },
-];
+export default function KisayolRehberi({ hitKey, isApplePlatform = false }) {
+  const shortcuts = [
+    { key: 'Escape', label: 'Esc', desc: 'Kelimeyi sil' },
+    { key: ' ', label: 'Space', desc: 'Diğer kelimeye geç' },
+    { key: 'Enter', label: 'Enter', desc: 'Cevabı gönder' },
+    { key: 'Tab', label: 'Tab', desc: 'Pas geç' },
+    {
+      key: 'Hint',
+      label: isApplePlatform ? '⌘ Cmd' : 'Ctrl',
+      desc: 'İpucu aç',
+    },
+  ];
 
-export default function KisayolRehberi({ hitKey }) {
   return (
     <aside className="keys" id="keys">
       <h4>Klavye kısayolları</h4>
-      {SHORTCUTS.map((s) => (
+      {shortcuts.map((s) => (
         <div
           key={s.label}
           className={`k ${hitKey === s.key ? 'hit' : ''}`}

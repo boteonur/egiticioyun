@@ -45,6 +45,10 @@ const SFX = {
   },
   bad: () => tone(220, 0.35, 'sawtooth', 0.14, 0, 110),
   pass: () => tone(500, 0.2, 'square', 0.07, 0, 300),
+  hint: () => {
+    tone(660, 0.11, 'sine', 0.14);
+    tone(988, 0.18, 'triangle', 0.16, 0.07);
+  },
   tick: () => tone(1000, 0.05, 'square', 0.06),
   end: () =>
     [523, 659, 784, 659, 784, 1047].forEach((f, i) =>

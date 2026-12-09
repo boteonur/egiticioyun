@@ -14,7 +14,10 @@ export default function HarfHalkasi({
   roundIndex,
   ringAnimKey,
   adminMode,
-  previewImg,
+  answerValue = '',
+  currentHints = {},
+  feedback = null,
+  onFocusInput,
   onLetterClick,
 }) {
   const n = items.length;
@@ -24,6 +27,21 @@ export default function HarfHalkasi({
   const totalProgress = isPlaying ? Math.max(0, Math.min(1, timeLeft / TL)) : 1;
   const qHue = Math.round(totalProgress * 130);
   const qColor = `hsl(${qHue}, 85%, 50%)`;
+
+  const answerWords = currentItem ? currentItem.a.split(' ') : [];
+  const userWords = answerValue.split(' ');
+  const activeWordIdx = currentItem
+    ? Math.min(Math.max(userWords.length - 1, 0), answerWords.length - 1)
+    : 0;
+  const questionLen = currentItem?.q?.length || 0;
+  const qSizeClass =
+    questionLen > 100 ? 'q-xl' : questionLen > 68 ? 'q-lg' : '';
+  const boxesDensityClass =
+    answerWords.length >= 7
+      ? 'dense-xl'
+      : answerWords.length >= 4
+      ? 'dense-md'
+      : '';
 
   return (
     <div
@@ -86,18 +104,157 @@ export default function HarfHalkasi({
         />
       </svg>
 
-      <div className="core" id="core">
-        {previewImg ? (
-          <img src={previewImg} alt="" />
-        ) : isPlaying && currentItem ? (
-          currentItem.img ? (
-            <img src={currentItem.img} alt="" />
-          ) : (
-            <>
-              <div className="em">{ICON[cat]}</div>
-              <small>Görsel alanı</small>
-            </>
-          )
+      <div
+        className={`core${isPlaying && currentItem ? ' playing' : ''}`}
+        id="core"
+      >
+        {isPlaying && currentItem ? (
+          <div className="core-play">
+            <div className="core-top">
+              <div id="q" className={qSizeClass}>
+                {currentItem.q}
+              </div>
+            </div>
+
+            <div className="core-divider" aria-hidden="true">
+              <svg
+                className="core-divider-svg"
+                viewBox="0 0 260 22"
+                fill="none"
+                preserveAspectRatio="xMidYMid meet"
+              >
+                <defs>
+                  <linearGradient
+                    id="kdDividerLeft"
+                    x1="0"
+                    y1="11"
+                    x2="108"
+                    y2="11"
+                    gradientUnits="userSpaceOnUse"
+                  >
+                    <stop offset="0%" stopColor="currentColor" stopOpacity="0" />
+                    <stop offset="35%" stopColor="currentColor" stopOpacity="0.6" />
+                    <stop offset="100%" stopColor="currentColor" stopOpacity="0.95" />
+                  </linearGradient>
+                  <linearGradient
+                    id="kdDividerRight"
+                    x1="152"
+                    y1="11"
+                    x2="260"
+                    y2="11"
+                    gradientUnits="userSpaceOnUse"
+                  >
+                    <stop offset="0%" stopColor="currentColor" stopOpacity="0.95" />
+                    <stop offset="65%" stopColor="currentColor" stopOpacity="0.6" />
+                    <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+
+                {/* Tapered decorative wings */}
+                <path
+                  d="M 6 11 Q 56 9.6 106 11 Q 56 12.4 6 11 Z"
+                  fill="url(#kdDividerLeft)"
+                />
+                <path
+                  d="M 254 11 Q 204 9.6 154 11 Q 204 12.4 254 11 Z"
+                  fill="url(#kdDividerRight)"
+                />
+
+                {/* Subtle side filigree dots & tiny diamonds */}
+                <circle cx="97" cy="11" r="1.6" fill="currentColor" opacity="0.85" />
+                <circle cx="163" cy="11" r="1.6" fill="currentColor" opacity="0.85" />
+                <path
+                  d="M 111 11 L 114.5 7.5 L 118 11 L 114.5 14.5 Z"
+                  fill="currentColor"
+                  opacity="0.72"
+                />
+                <path
+                  d="M 142 11 L 145.5 7.5 L 149 11 L 145.5 14.5 Z"
+                  fill="currentColor"
+                  opacity="0.72"
+                />
+
+                {/* Central ornate 4-point star / diamond emblem */}
+                <path
+                  d="M 130 2.5 L 132.8 8.2 L 138.5 11 L 132.8 13.8 L 130 19.5 L 127.2 13.8 L 121.5 11 L 127.2 8.2 Z"
+                  fill="currentColor"
+                />
+                <circle cx="130" cy="11" r="1.8" fill="#0d1240" />
+              </svg>
+            </div>
+
+            <div className="core-bottom">
+              {feedback?.text ? (
+                <div
+                  id="msg"
+                  style={
+                    feedback.type === 'ok'
+                      ? { color: 'var(--ok)' }
+                      : feedback.type === 'bad'
+                      ? { color: 'var(--bd)' }
+                      : undefined
+                  }
+                >
+                  {feedback.text}
+                </div>
+              ) : (
+                <div
+                  id="boxes"
+                  className={boxesDensityClass}
+                  tabIndex={0}
+                  aria-label="Cevap kutuları"
+                  onClick={() => onFocusInput?.()}
+                >
+                  {answerWords.map((word, idx) => {
+                    const typed = userWords[idx] || '';
+                    const hint = currentHints[idx];
+                    const showEndTail =
+                      Boolean(typed) &&
+                      hint?.pos === 'end' &&
+                      typed.length < word.length;
+
+                    return (
+                      <div
+                        key={idx}
+                        className={`bx${idx === activeWordIdx ? ' on' : ''}${
+                          hint ? ' hinted' : ''
+                        }`}
+                        style={{ minWidth: `${Math.min(word.length + 1, 10)}ch` }}
+                      >
+                        {typed ? (
+                          <>
+                            <span className="bx-typed">{typed}</span>
+                            {showEndTail && (
+                              <span
+                                className="bx-hint-tail"
+                                aria-hidden="true"
+                              >
+                                …{hint.char}
+                              </span>
+                            )}
+                          </>
+                        ) : hint ? (
+                          hint.pos === 'end' ? (
+                            <span className="bx-hint bx-hint-end">
+                              <span className="bx-hint-dots">···</span>
+                              <span className="bx-hint-char">{hint.char}</span>
+                            </span>
+                          ) : (
+                            <span className="bx-hint bx-hint-start">
+                              <span className="bx-hint-char">{hint.char}</span>
+                              <span className="bx-hint-dots">···</span>
+                            </span>
+                          )
+                        ) : (
+                          ''
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
         ) : (
           <>
             <div className="em">{ICON[cat]}</div>

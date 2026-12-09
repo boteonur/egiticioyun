@@ -37,7 +37,20 @@ const KADIM_DIL_ADMIN_EMAILS = ADMIN_EMAILS.map((email) =>
 
 const LOCAL_CATALOG_KEY = 'kadim_dil_catalog_v3';
 const LOCAL_IMAGES_KEY = 'kadim_dil_images_v1';
-const QUESTION_INPUT_TIMEOUT_MS = 5000;
+const QUESTION_INPUT_TIMEOUT_MS = 10000;
+const IS_APPLE_PLATFORM =
+  typeof navigator !== 'undefined' &&
+  /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+
+function extractHintChar(word, position) {
+  const cleaned =
+    String(word || '').replace(
+      /^[^a-zA-Z0-9çÇğĞıİöÖşŞüÜâîû]+|[^a-zA-Z0-9çÇğĞıİöÖşŞüÜâîû]+$/g,
+      ''
+    ) || String(word || '');
+  const ch = position === 'end' ? cleaned.slice(-1) : cleaned.charAt(0);
+  return ch.toLocaleUpperCase('tr');
+}
 
 function readLocalJson(key, fallback) {
   try {
@@ -78,6 +91,7 @@ export default function KadimDil() {
   const [game, setGame] = useState(null);
   const [busy, setBusy] = useState(false);
   const [answerValue, setAnswerValue] = useState('');
+  const [hintsByQuestion, setHintsByQuestion] = useState({});
   const [feedback, setFeedback] = useState(null);
   const [gameOver, setGameOver] = useState(false);
   const [ringAnimKey, setRingAnimKey] = useState(0);
@@ -98,7 +112,6 @@ export default function KadimDil() {
   const [editingItem, setEditingItem] = useState(null);
   const [editError, setEditError] = useState('');
   const [editSaving, setEditSaving] = useState(false);
-  const [previewImg, setPreviewImg] = useState('');
 
   const inputRef = useRef(null);
   const gameRef = useRef(game);
@@ -106,6 +119,7 @@ export default function KadimDil() {
   const mutedRef = useRef(muted);
   const micOnRef = useRef(micOn);
   const answerRef = useRef(answerValue);
+  const hintsRef = useRef(hintsByQuestion);
   const recRef = useRef(null);
   const vtRef = useRef(null);
   const timerRef = useRef(null);
@@ -115,6 +129,7 @@ export default function KadimDil() {
   const hasStartedAnswerRef = useRef(false);
   const submitRef = useRef(null);
   const finishRef = useRef(null);
+  const hintRef = useRef(null);
 
   useEffect(() => {
     gameRef.current = game;
@@ -122,7 +137,8 @@ export default function KadimDil() {
     mutedRef.current = muted;
     micOnRef.current = micOn;
     answerRef.current = answerValue;
-  }, [game, busy, muted, micOn, answerValue]);
+    hintsRef.current = hintsByQuestion;
+  }, [game, busy, muted, micOn, answerValue, hintsByQuestion]);
 
   const sfx = useCallback((name) => {
     playSfx(name, mutedRef.current);
@@ -196,6 +212,8 @@ export default function KadimDil() {
     setGameOver(false);
     setFeedback(null);
     setAnswerValue('');
+    setHintsByQuestion({});
+    hintsRef.current = {};
     hasStartedAnswerRef.current = false;
   }, [stopQuestionCountdown, stopSpeech]);
 
@@ -413,10 +431,66 @@ export default function KadimDil() {
     [finishQuestion]
   );
 
+  const triggerHint = useCallback(() => {
+    const curGame = gameRef.current;
+    if (!curGame || busyRef.current || curGame.currentIndex < 0) return false;
+
+    const qIdx = curGame.currentIndex;
+    const item = curGame.items[qIdx];
+    if (!item?.a) return false;
+
+    const answerWords = item.a.split(' ');
+    const currentHints = hintsRef.current[qIdx] || {};
+    let nextQuestionHints;
+
+    if (answerWords.length === 1) {
+      if (currentHints[0]) return false;
+      const char = extractHintChar(answerWords[0], 'end');
+      if (!char) return false;
+      nextQuestionHints = { ...currentHints, 0: { pos: 'end', char } };
+    } else {
+      const eligible = [];
+      for (let idx = 1; idx < answerWords.length; idx += 1) {
+        if (!currentHints[idx]) {
+          eligible.push(idx);
+        }
+      }
+      if (!eligible.length) return false;
+
+      const userWords = answerRef.current.split(' ');
+      const emptyEligible = eligible.filter(
+        (idx) => !(userWords[idx] || '').trim()
+      );
+      const pool = emptyEligible.length ? emptyEligible : eligible;
+      const chosenIdx = pool[Math.floor(Math.random() * pool.length)];
+      const char = extractHintChar(answerWords[chosenIdx], 'start');
+      if (!char) return false;
+      nextQuestionHints = {
+        ...currentHints,
+        [chosenIdx]: { pos: 'start', char },
+      };
+    }
+
+    const updatedHints = {
+      ...hintsRef.current,
+      [qIdx]: nextQuestionHints,
+    };
+    hintsRef.current = updatedHints;
+    setHintsByQuestion(updatedHints);
+    sfx('hint');
+
+    if (!hasStartedAnswerRef.current) {
+      startQuestionCountdown();
+    }
+    inputRef.current?.focus();
+    return true;
+  }, [sfx, startQuestionCountdown]);
+
   useEffect(() => {
     submitRef.current = submitAnswer;
     finishRef.current = finishQuestion;
-  }, [submitAnswer, finishQuestion]);
+    hintRef.current = triggerHint;
+  }, [submitAnswer, finishQuestion, triggerHint]);
 
   const initSpeechRecognition = useCallback(() => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -571,9 +645,24 @@ export default function KadimDil() {
       setTimeout(() => setHitKey((prev) => (prev === k ? '' : prev)), 160);
     };
 
+    const hintKeyName = IS_APPLE_PLATFORM ? 'Meta' : 'Control';
+    let hintModifierPending = false;
+
     const handleKeyDown = (e) => {
       const curGame = gameRef.current;
-      if (!curGame || busyRef.current || curGame.currentIndex < 0) return;
+      if (!curGame || busyRef.current || curGame.currentIndex < 0) {
+        hintModifierPending = false;
+        return;
+      }
+
+      if (e.key === hintKeyName) {
+        if (!e.repeat && !e.altKey && !e.shiftKey) {
+          hintModifierPending = true;
+        }
+        return;
+      }
+
+      hintModifierPending = false;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
 
       const inp = inputRef.current;
@@ -613,8 +702,28 @@ export default function KadimDil() {
       }
     };
 
+    const handleKeyUp = (e) => {
+      if (e.key === hintKeyName && hintModifierPending) {
+        hintModifierPending = false;
+        const curGame = gameRef.current;
+        if (!curGame || busyRef.current || curGame.currentIndex < 0) return;
+        flashKey('Hint');
+        hintRef.current?.();
+      }
+    };
+
+    const handleBlur = () => {
+      hintModifierPending = false;
+    };
+
     document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
+    document.addEventListener('keyup', handleKeyUp);
+    window.addEventListener('blur', handleBlur);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('keyup', handleKeyUp);
+      window.removeEventListener('blur', handleBlur);
+    };
   }, []);
 
   const handleSelectCategory = (nextCat, rect) => {
@@ -838,7 +947,6 @@ export default function KadimDil() {
 
     setEditSaving(false);
     setEditingItem(null);
-    setPreviewImg('');
     goHome(true);
     showToast(
       res.cloud
@@ -853,6 +961,21 @@ export default function KadimDil() {
   const activeItems = game ? game.items : items;
   const activeStatuses = game ? game.statuses : [];
   const activeIndex = game ? game.currentIndex : -1;
+  const currentHints = useMemo(
+    () => (activeIndex >= 0 ? hintsByQuestion[activeIndex] || {} : {}),
+    [activeIndex, hintsByQuestion]
+  );
+  const canUseHint = useMemo(() => {
+    if (!isPlaying || busy || !currentItem?.a) return false;
+    const words = currentItem.a.split(' ');
+    if (words.length === 1) {
+      return !currentHints[0];
+    }
+    for (let idx = 1; idx < words.length; idx += 1) {
+      if (!currentHints[idx]) return true;
+    }
+    return false;
+  }, [busy, currentHints, currentItem, isPlaying]);
 
   return (
     <div
@@ -899,17 +1022,18 @@ export default function KadimDil() {
         roundIndex={safeRoundIndex}
         ringAnimKey={ringAnimKey}
         adminMode={adminMode && isAdmin}
-        previewImg={previewImg}
+        answerValue={answerValue}
+        currentHints={currentHints}
+        feedback={feedback}
+        onFocusInput={() => inputRef.current?.focus()}
         onLetterClick={(it) => {
           setEditError('');
-          setPreviewImg(it.img || '');
           setEditingItem(it);
         }}
       />
 
       <CevapAlani
         isPlaying={isPlaying}
-        currentItem={currentItem}
         itemsLength={items.length}
         answerValue={answerValue}
         onAnswerChange={(val) => {
@@ -919,14 +1043,16 @@ export default function KadimDil() {
           }
         }}
         inputRef={inputRef}
-        feedback={feedback}
         hasMic={hasMic}
         micOn={micOn}
+        canUseHint={canUseHint}
+        isApplePlatform={IS_APPLE_PLATFORM}
         onStartAskMic={() => {
           sfx('open');
           setMicModalOpen(true);
         }}
         onPass={() => finishQuestion('pass')}
+        onHint={() => triggerHint()}
         onSubmit={() => submitAnswer()}
         onToggleMic={toggleMic}
       />
@@ -990,10 +1116,8 @@ export default function KadimDil() {
         saving={editSaving}
         onClose={() => {
           setEditingItem(null);
-          setPreviewImg('');
         }}
         onSave={handleSaveRingQuickEdit}
-        onPreviewImg={setPreviewImg}
       />
 
       <MikrofonOnayModal
@@ -1010,7 +1134,7 @@ export default function KadimDil() {
         }}
       />
 
-      <KisayolRehberi hitKey={hitKey} />
+      <KisayolRehberi hitKey={hitKey} isApplePlatform={IS_APPLE_PLATFORM} />
 
       <OyunSonuModal
         isOpen={gameOver}

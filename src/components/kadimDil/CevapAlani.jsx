@@ -2,67 +2,24 @@ import { TL } from '../../data/kadimDilData';
 
 export default function CevapAlani({
   isPlaying,
-  currentItem,
   itemsLength,
   answerValue,
   onAnswerChange,
   inputRef,
-  feedback,
   hasMic,
   micOn,
+  canUseHint,
+  isApplePlatform,
   onStartAskMic,
   onPass,
+  onHint,
   onSubmit,
   onToggleMic,
 }) {
-  const answerWords = currentItem ? currentItem.a.split(' ') : [];
-  const userWords = answerValue.split(' ');
-  const activeWordIdx = currentItem
-    ? Math.min(Math.max(userWords.length - 1, 0), answerWords.length - 1)
-    : 0;
+  const hintShortcutLabel = isApplePlatform ? '⌘ Cmd' : 'Ctrl';
 
   return (
     <>
-      <div id="q">
-        {isPlaying && currentItem ? currentItem.q : null}
-      </div>
-
-      <div className="kd-answer-slot">
-        {feedback?.text ? (
-          <div
-            id="msg"
-            style={
-              feedback.type === 'ok'
-                ? { color: 'var(--ok)' }
-                : feedback.type === 'bad'
-                ? { color: 'var(--bd)' }
-                : undefined
-            }
-          >
-            {feedback.text}
-          </div>
-        ) : (
-          <div
-            id="boxes"
-            tabIndex={0}
-            aria-label="Cevap kutuları"
-            onClick={() => inputRef.current?.focus()}
-          >
-            {isPlaying && currentItem
-              ? answerWords.map((word, idx) => (
-                  <div
-                    key={idx}
-                    className={`bx ${idx === activeWordIdx ? 'on' : ''}`}
-                    style={{ minWidth: `${Math.min(word.length + 1, 12)}ch` }}
-                  >
-                    {userWords[idx] || ''}
-                  </div>
-                ))
-              : null}
-          </div>
-        )}
-      </div>
-
       <input
         ref={inputRef}
         id="inp"
@@ -88,6 +45,16 @@ export default function CevapAlani({
           <>
             <button className="ps" id="pas" type="button" onClick={onPass}>
               Pas
+            </button>
+            <button
+              className="hint-btn"
+              id="hint"
+              type="button"
+              disabled={!canUseHint}
+              title={`İpucu (${hintShortcutLabel})`}
+              onClick={onHint}
+            >
+              💡 İpucu
             </button>
             <button className="sec" id="ok" type="button" onClick={onSubmit}>
               Cevapla
