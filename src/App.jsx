@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Analytics } from '@vercel/analytics/react';
 // Dosya isimleriyle birebir aynı olmalı (Büyük/küçük harf duyarlı)
@@ -5,9 +6,19 @@ import AnaSayfa from './pages/AnaSayfa';
 import Deme from './pages/Deme';
 import Lockedchecker from './pages/Lockedchecker';
 import KadimDil from './pages/KadimDil';
+import {
+  startActivePresence,
+  trackSiteVisit,
+} from './utils/visitorTracker';
 
 export default function App() {
-return (
+  useEffect(() => {
+    trackSiteVisit();
+    const stopPresence = startActivePresence();
+    return () => stopPresence();
+  }, []);
+
+  return (
     <>
       <BrowserRouter>
         <Routes>

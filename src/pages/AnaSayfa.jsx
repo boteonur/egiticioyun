@@ -1,4 +1,5 @@
 import { Link, BrowserRouter, useInRouterContext } from 'react-router-dom';
+import VisitorCounterButton from '../components/VisitorCounterButton';
 
 function AnaSayfaContent() {
   return (
@@ -50,6 +51,8 @@ function AnaSayfaContent() {
         </Link>
         
       </div>
+
+      <VisitorCounterButton />
     </div>
   );
 }
