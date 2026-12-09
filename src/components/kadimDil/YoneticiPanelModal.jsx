@@ -17,6 +17,7 @@ export default function YoneticiPanelModal({
   adminEmails,
   catalog,
   imageMap,
+  reports = [],
   activeCat,
   ringEditMode,
   onToggleRingEditMode,
@@ -24,6 +25,7 @@ export default function YoneticiPanelModal({
   onSaveItem,
   onDeleteItem,
   onResetCategory,
+  onDismissReport,
 }) {
   // Login state
   const [loginEmail, setLoginEmail] = useState('boteonur@gmail.com');
@@ -36,6 +38,7 @@ export default function YoneticiPanelModal({
   const [panelCat, setPanelCat] = useState(activeCat || 'atasozu');
   const [search, setSearch] = useState('');
   const [letterFilter, setLetterFilter] = useState('ALL');
+  const [onlyReported, setOnlyReported] = useState(false);
   const [panelStatus, setPanelStatus] = useState(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -48,6 +51,26 @@ export default function YoneticiPanelModal({
   const [formImg, setFormImg] = useState('');
   const [formSaving, setFormSaving] = useState(false);
 
+  const reportsByCat = useMemo(() => {
+    const counts = { atasozu: 0, deyim: 0, kelime: 0 };
+    reports.forEach((r) => {
+      if (r?.cat && counts[r.cat] !== undefined) {
+        counts[r.cat] += 1;
+      }
+    });
+    return counts;
+  }, [reports]);
+
+  const reportsByItemId = useMemo(() => {
+    const map = {};
+    reports.forEach((r) => {
+      if (!r?.itemId) return;
+      if (!map[r.itemId]) map[r.itemId] = [];
+      map[r.itemId].push(r);
+    });
+    return map;
+  }, [reports]);
+
   const itemsInCat = useMemo(
     () => (Array.isArray(catalog?.[panelCat]) ? catalog[panelCat] : []),
     [catalog, panelCat]
@@ -56,6 +79,7 @@ export default function YoneticiPanelModal({
   const filteredItems = useMemo(() => {
     const qNorm = foldTurkish(search);
     return itemsInCat.filter((it) => {
+      if (onlyReported && !(reportsByItemId[it.id]?.length > 0)) return false;
       if (letterFilter !== 'ALL' && it.h !== letterFilter) return false;
       if (!qNorm) return true;
       return (
@@ -64,7 +88,7 @@ export default function YoneticiPanelModal({
         foldTurkish(it.q).includes(qNorm)
       );
     });
-  }, [itemsInCat, letterFilter, search]);
+  }, [itemsInCat, letterFilter, onlyReported, reportsByItemId, search]);
 
   if (!isOpen) return null;
 
@@ -390,9 +414,34 @@ export default function YoneticiPanelModal({
               <span>{ICON[c]}</span>
               <span>{CATS[c]}</span>
               <span className="kd-count">{catalog?.[c]?.length || 0}</span>
+              {reportsByCat[c] > 0 && (
+                <span className="kd-tab-err" title="Hata bildirimi var">
+                  ! {reportsByCat[c]}
+                </span>
+              )}
             </button>
           ))}
         </div>
+
+        {reports.length > 0 && !formItem && (
+          <div className="kd-admin-report-banner">
+            <span>
+              <strong className="kd-banner-excl">!</strong> Toplam{' '}
+              <strong>{reports.length}</strong> adet hata bildirimi var
+              {reportsByCat[panelCat] > 0
+                ? ` (bu kategoride ${reportsByCat[panelCat]})`
+                : ''}
+              .
+            </span>
+            <button
+              type="button"
+              className={`sec kd-mini-btn ${onlyReported ? 'active' : ''}`}
+              onClick={() => setOnlyReported((prev) => !prev)}
+            >
+              {onlyReported ? 'Tümünü Göster' : 'Sadece Hatalıları Göster'}
+            </button>
+          </div>
+        )}
 
         {panelStatus && (
           <div className={`kd-admin-alert ${panelStatus.type}`}>
@@ -547,53 +596,88 @@ export default function YoneticiPanelModal({
               ) : (
                 filteredItems.map((it) => {
                   const thumb = imageMap?.[it.id] ?? it.img ?? '';
+                  const itemReports = reportsByItemId[it.id] || [];
+                  const hasReport = itemReports.length > 0;
                   return (
-                    <div key={it.id} className="kd-admin-row">
-                      <div className="kd-admin-letter">{it.h}</div>
-                      <div className="kd-admin-content">
-                        <div className="kd-admin-ans">
-                          <strong>{it.a}</strong>
-                          {thumb && (
-                            <span className="kd-img-tag" title="Görselli soru">
-                              🖼️ Görselli
-                            </span>
-                          )}
-                        </div>
-                        <div className="kd-admin-que">{it.q}</div>
-                      </div>
-                      {thumb && (
-                        <img
-                          src={thumb}
-                          alt=""
-                          className="kd-admin-thumb"
-                        />
-                      )}
-                      <div className="kd-admin-row-actions">
-                        <button
-                          type="button"
-                          className="sec kd-mini-btn"
-                          onClick={() => openEditForm(it)}
-                        >
-                          Düzenle
-                        </button>
-                        {confirmDeleteId === it.id ? (
-                          <button
-                            type="button"
-                            className="kd-danger-btn kd-mini-btn"
-                            onClick={() => handleConfirmDelete(it.id)}
+                    <div
+                      key={it.id}
+                      className={`kd-admin-row${hasReport ? ' has-report' : ''}`}
+                    >
+                      <div className="kd-admin-row-main">
+                        {hasReport && (
+                          <span
+                            className="kd-report-excl"
+                            title={`${itemReports.length} hata bildirimi`}
                           >
-                            Onayla
-                          </button>
-                        ) : (
+                            !
+                          </span>
+                        )}
+                        <div className="kd-admin-letter">{it.h}</div>
+                        <div className="kd-admin-content">
+                          <div className="kd-admin-ans">
+                            <strong>{it.a}</strong>
+                            {thumb && (
+                              <span className="kd-img-tag" title="Görselli soru">
+                                🖼️ Görselli
+                              </span>
+                            )}
+                          </div>
+                          <div className="kd-admin-que">{it.q}</div>
+                        </div>
+                        {thumb && (
+                          <img
+                            src={thumb}
+                            alt=""
+                            className="kd-admin-thumb"
+                          />
+                        )}
+                        <div className="kd-admin-row-actions">
                           <button
                             type="button"
                             className="sec kd-mini-btn"
-                            onClick={() => setConfirmDeleteId(it.id)}
+                            onClick={() => openEditForm(it)}
                           >
-                            Sil
+                            Düzenle
                           </button>
-                        )}
+                          {confirmDeleteId === it.id ? (
+                            <button
+                              type="button"
+                              className="kd-danger-btn kd-mini-btn"
+                              onClick={() => handleConfirmDelete(it.id)}
+                            >
+                              Onayla
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              className="sec kd-mini-btn"
+                              onClick={() => setConfirmDeleteId(it.id)}
+                            >
+                              Sil
+                            </button>
+                          )}
+                        </div>
                       </div>
+
+                      {hasReport && (
+                        <div className="kd-admin-reports">
+                          {itemReports.map((rep) => (
+                            <div key={rep.id} className="kd-admin-report-item">
+                              <div className="kd-admin-report-msg">
+                                <span className="kd-report-tag">Hata Bildirimi:</span>{' '}
+                                {rep.message}
+                              </div>
+                              <button
+                                type="button"
+                                className="sec kd-mini-btn"
+                                onClick={() => onDismissReport?.(rep.id)}
+                              >
+                                Yoksay
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   );
                 })

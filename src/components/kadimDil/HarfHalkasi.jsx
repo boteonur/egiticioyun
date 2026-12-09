@@ -87,6 +87,7 @@ export default function HarfHalkasi({
   roundIndex,
   ringAnimKey,
   adminMode,
+  reviewMode = false,
   mobileFocusMode = false,
   muted = false,
   onToggleMute,
@@ -95,6 +96,7 @@ export default function HarfHalkasi({
   feedback = null,
   onFocusInput,
   onLetterClick,
+  onReportItem,
 }) {
   const n = items.length;
   const orbSize =
@@ -281,10 +283,14 @@ export default function HarfHalkasi({
     );
   }
 
+  const canClickLetters = reviewMode || (!isPlaying && adminMode);
+
   return (
     <div
       key={ringAnimKey}
-      className={`kd-ring ${!isPlaying ? 'in' : ''}`}
+      className={`kd-ring ${!isPlaying && !reviewMode ? 'in' : ''}${
+        canClickLetters ? ' clickable' : ''
+      }`}
       style={{ '--orb': orbSize }}
     >
       {items.map((it, i) => {
@@ -300,16 +306,16 @@ export default function HarfHalkasi({
             className={`L ${statusClass} ${curClass}`.trim()}
             style={{ left, top, '--i': i }}
             onClick={() => {
-              if (!isPlaying && adminMode && onLetterClick) {
-                onLetterClick(it);
+              if (canClickLetters && onLetterClick) {
+                onLetterClick(it, i);
               }
             }}
-            role={!isPlaying && adminMode ? 'button' : undefined}
-            tabIndex={!isPlaying && adminMode ? 0 : undefined}
+            role={canClickLetters ? 'button' : undefined}
+            tabIndex={canClickLetters ? 0 : undefined}
             onKeyDown={(e) => {
-              if (!isPlaying && adminMode && (e.key === 'Enter' || e.key === ' ')) {
+              if (canClickLetters && (e.key === 'Enter' || e.key === ' ')) {
                 e.preventDefault();
-                onLetterClick?.(it);
+                onLetterClick?.(it, i);
               }
             }}
           >
@@ -344,10 +350,49 @@ export default function HarfHalkasi({
       </svg>
 
       <div
-        className={`core${isPlaying && currentItem ? ' playing' : ''}`}
+        className={`core${
+          (isPlaying || reviewMode) && currentItem ? ' playing' : ''
+        }`}
         id="core"
       >
-        {isPlaying && currentItem ? (
+        {reviewMode ? (
+          currentItem ? (
+            <div className="core-play core-review">
+              <div className="core-top">
+                <div id="q" className={qSizeClass}>
+                  {currentItem.q}
+                </div>
+              </div>
+
+              <DecorativeDivider />
+
+              <div className="core-bottom core-review-bottom">
+                <div id="msg" className="kd-review-ans">
+                  {currentItem.a}
+                </div>
+                <button
+                  type="button"
+                  className="kd-report-btn"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onReportItem?.(currentItem);
+                  }}
+                >
+                  ⚠️ Hata Bildir
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="em">{ICON[cat]}</div>
+              <small>
+                Cevabını görmek için
+                <br />
+                halkadaki bir harfe tıklayın
+              </small>
+            </>
+          )
+        ) : isPlaying && currentItem ? (
           <div className="core-play">
             <div className="core-top">
               <div id="q" className={qSizeClass}>

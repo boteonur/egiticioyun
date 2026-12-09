@@ -2107,3 +2107,367 @@
     font-size: 0.82rem;
   }
 }
+
+/* --- Post-Game Answer Review & Report Flow --- */
+.kadim-dil-page .kd-ring.clickable .L {
+  cursor: pointer;
+}
+
+.kadim-dil-page .kd-ring.clickable .L:hover {
+  filter: brightness(1.22);
+}
+
+.kadim-dil-page .core-review-bottom {
+  flex-direction: column;
+  gap: clamp(6px, 1.8cqmin, 12px);
+}
+
+.kadim-dil-page .kd-review-ans {
+  color: #fff4b8;
+  font-weight: 800;
+  font-size: clamp(0.84rem, 4.1cqmin, 1.24rem);
+  line-height: 1.25;
+}
+
+.kadim-dil-page .kd-report-btn {
+  padding: clamp(5px, 1.4cqmin, 8px) clamp(11px, 3cqmin, 16px) !important;
+  font-size: clamp(0.68rem, 2.7cqmin, 0.85rem) !important;
+  border-radius: 999px !important;
+  background: rgba(239, 68, 68, 0.18) !important;
+  color: #fecaca !important;
+  border: 1px solid rgba(239, 68, 68, 0.55) !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+
+.kadim-dil-page .kd-report-btn:hover {
+  background: rgba(239, 68, 68, 0.3) !important;
+  color: #fff !important;
+  filter: none !important;
+}
+
+.kadim-dil-page .kd-report-btn:active {
+  transform: scale(0.96);
+  box-shadow: none !important;
+}
+
+.kadim-dil-page #ov > div {
+  max-width: min(92vw, 440px);
+}
+
+.kadim-dil-page .ov-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.kadim-dil-page .ov-actions button.sec {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: none;
+}
+
+.kadim-dil-page .ov-note {
+  margin: 16px 0 0 !important;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 0.82rem;
+  font-weight: 600 !important;
+  color: #cfd4ff;
+  line-height: 1.4;
+}
+
+/* --- Hata Bildir Modal --- */
+.kadim-dil-page .kd-report-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(6, 9, 30, 0.8);
+  backdrop-filter: blur(7px);
+}
+
+.kadim-dil-page .kd-report-card {
+  width: min(92vw, 420px);
+  padding: 20px 22px;
+  border-radius: 24px;
+  color: #fff;
+  background: linear-gradient(165deg, color-mix(in srgb, var(--th) 24%, #1c256d), #111647 75%);
+  border: 2px solid var(--th);
+  box-shadow: 0 0 50px color-mix(in srgb, var(--th) 40%, transparent), 0 22px 50px rgba(0, 0, 0, 0.6);
+  animation: kd-pop3 0.28s cubic-bezier(0.34, 1.5, 0.5, 1);
+}
+
+.kadim-dil-page .kd-report-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.kadim-dil-page .kd-report-head h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--th);
+}
+
+.kadim-dil-page .kd-report-x {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.9rem;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: none;
+}
+
+.kadim-dil-page .kd-report-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.kadim-dil-page .kd-report-letter {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.85rem;
+  font-weight: 800;
+  background: radial-gradient(circle at 32% 25%, #8fa0ff, #3b46c9 65%);
+}
+
+.kadim-dil-page .kd-report-ans {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #fff4b8;
+  overflow-wrap: anywhere;
+}
+
+.kadim-dil-page .kd-report-card textarea {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(10, 14, 42, 0.68);
+  color: #fff;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  resize: vertical;
+}
+
+.kadim-dil-page .kd-report-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+  min-height: 1.2em;
+  font-size: 0.78rem;
+}
+
+.kadim-dil-page .kd-report-meta .err {
+  font-style: normal;
+  font-weight: 700;
+  color: #ff9a9a;
+}
+
+.kadim-dil-page .kd-report-meta .cnt {
+  color: #a9b0e6;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.kadim-dil-page .kd-report-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.kadim-dil-page .kd-report-actions button {
+  flex: 1;
+  padding: 10px 14px;
+  font-size: 0.95rem;
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+.kadim-dil-page .kd-report-actions button:not(.sec) {
+  background: var(--th);
+  color: #1b1230;
+}
+
+.kadim-dil-page .kd-report-actions button.sec {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.kadim-dil-page .kd-report-thanks {
+  padding: 14px 6px;
+  text-align: center;
+}
+
+.kadim-dil-page .kd-report-thanks-ic {
+  font-size: 2.5rem;
+  margin-bottom: 8px;
+}
+
+.kadim-dil-page .kd-report-thanks h3 {
+  margin: 0 0 6px;
+  font-size: 1.25rem;
+  color: #8af5b0;
+}
+
+.kadim-dil-page .kd-report-thanks p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #cfd4ff;
+  font-weight: 600;
+}
+
+/* --- Admin Report Notifications & Red ! Indicators --- */
+.kadim-dil-page .kd-lk-dot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #ef4444;
+  color: #fff;
+  border: 2px solid #0d1240;
+  font-size: 0.7rem;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+
+.kadim-dil-page .kd-tab-err {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 900;
+}
+
+.kadim-dil-page .kd-admin-report-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(239, 68, 68, 0.55);
+  color: #fecaca;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.kadim-dil-page .kd-banner-excl {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: #ef4444;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+
+.kadim-dil-page .kd-admin-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.kadim-dil-page .kd-admin-row.has-report {
+  border-color: rgba(239, 68, 68, 0.65);
+  background: rgba(239, 68, 68, 0.08);
+}
+
+.kadim-dil-page .kd-admin-row-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.kadim-dil-page .kd-report-excl {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #ef4444;
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 900;
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.65);
+}
+
+.kadim-dil-page .kd-admin-reports {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(239, 68, 68, 0.4);
+}
+
+.kadim-dil-page .kd-admin-report-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: rgba(10, 14, 42, 0.55);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+}
+
+.kadim-dil-page .kd-admin-report-msg {
+  font-size: 0.8rem;
+  color: #fee2e2;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.kadim-dil-page .kd-report-tag {
+  color: #fca5a5;
+  font-weight: 800;
+}
+
+@media (max-width: 600px) {
+  .kadim-dil-page .kd-admin-row-main {
+    flex-wrap: wrap;
+  }
+  .kadim-dil-page .kd-admin-report-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

@@ -2,6 +2,7 @@ import { TL } from '../../data/kadimDilData';
 
 export default function CevapAlani({
   isPlaying,
+  reviewMode = false,
   itemsLength,
   answerValue,
   onAnswerChange,
@@ -15,6 +16,8 @@ export default function CevapAlani({
   onHint,
   onSubmit,
   onToggleMic,
+  onReplay,
+  onShowSummary,
 }) {
   const hintShortcutLabel = isApplePlatform ? '⌘ Cmd' : 'Ctrl';
 
@@ -48,7 +51,23 @@ export default function CevapAlani({
       </form>
 
       <div className="row" id="ctl">
-        {!isPlaying ? (
+        {reviewMode ? (
+          <>
+            <button
+              type="button"
+              className="sec"
+              onClick={onShowSummary}
+            >
+              📊 Sonuç Özeti
+            </button>
+            <button
+              type="button"
+              onClick={onReplay}
+            >
+              🔄 Yeni Oyun
+            </button>
+          </>
+        ) : !isPlaying ? (
           <>
             <button id="go" type="button" onClick={onStartAskMic}>
               <span className="pl">▶</span>BAŞLA

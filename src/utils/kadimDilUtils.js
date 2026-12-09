@@ -3,6 +3,23 @@ import { CAT_KEYS, IMG, ORDER, RAW_QUESTIONS, TL } from '../data/kadimDilData';
 export const RING_CIRCUMFERENCE = 276.46;
 
 /**
+ * Capitalizes the first letter of every word using Turkish locale rules.
+ */
+export function toTurkishTitleCase(str) {
+  if (!str) return '';
+  return String(str)
+    .trim()
+    .split(/\s+/)
+    .map((word) => {
+      if (!word) return '';
+      return `${word.charAt(0).toLocaleUpperCase('tr-TR')}${word
+        .slice(1)
+        .toLocaleLowerCase('tr-TR')}`;
+    })
+    .join(' ');
+}
+
+/**
  * Normalizes Turkish text for forgiving answer comparison.
  */
 export function foldTurkish(str) {
@@ -45,7 +62,7 @@ export function getDefaultCatalog() {
       .forEach((line, idx) => {
         const parts = line.split('|');
         const h = parts[0]?.trim();
-        const a = parts[1]?.trim();
+        const a = toTurkishTitleCase(parts[1]?.trim());
         const q = parts.slice(2).join('|').trim();
         if (!h || !a || !q) return;
 

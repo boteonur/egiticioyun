@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { onAuthStateChanged } from 'firebase/auth';
+import { onAuthStateChanged, signInAnonymously } from 'firebase/auth';
 import {
   collection,
   deleteDoc,
@@ -18,6 +18,7 @@ import {
   getDefaultCatalog,
   getNextQuestionIndex,
   sortCatalogItems,
+  toTurkishTitleCase,
 } from '../utils/kadimDilUtils.js';
 import { playSfx } from '../utils/kadimDilSound.js';
 import HarfHalkasi from '../components/kadimDil/HarfHalkasi.jsx';
@@ -26,6 +27,7 @@ import KategoriSecici from '../components/kadimDil/KategoriSecici.jsx';
 import TurSeciciSheet from '../components/kadimDil/TurSeciciSheet.jsx';
 import MikrofonOnayModal from '../components/kadimDil/MikrofonOnayModal.jsx';
 import OyunSonuModal from '../components/kadimDil/OyunSonuModal.jsx';
+import HataBildirModal from '../components/kadimDil/HataBildirModal.jsx';
 import SoruDuzenleModal from '../components/kadimDil/SoruDuzenleModal.jsx';
 import YoneticiPanelModal from '../components/kadimDil/YoneticiPanelModal.jsx';
 import KisayolRehberi from '../components/kadimDil/KisayolRehberi.jsx';
@@ -35,8 +37,9 @@ const KADIM_DIL_ADMIN_EMAILS = ADMIN_EMAILS.map((email) =>
   email.toLowerCase()
 );
 
-const LOCAL_CATALOG_KEY = 'kadim_dil_catalog_v3';
+const LOCAL_CATALOG_KEY = 'kadim_dil_catalog_v4';
 const LOCAL_IMAGES_KEY = 'kadim_dil_images_v1';
+const LOCAL_REPORTS_KEY = 'kadim_dil_reports_v1';
 const QUESTION_INPUT_TIMEOUT_MS = 10000;
 const IS_APPLE_PLATFORM =
   typeof navigator !== 'undefined' &&
@@ -94,6 +97,11 @@ export default function KadimDil() {
   const [hintsByQuestion, setHintsByQuestion] = useState({});
   const [feedback, setFeedback] = useState(null);
   const [gameOver, setGameOver] = useState(false);
+  const [reviewIndex, setReviewIndex] = useState(-1);
+  const [reportingItem, setReportingItem] = useState(null);
+  const [reports, setReports] = useState(() =>
+    readLocalJson(LOCAL_REPORTS_KEY, [])
+  );
   const [ringAnimKey, setRingAnimKey] = useState(0);
 
   const [muted, setMuted] = useState(false);
@@ -222,6 +230,8 @@ export default function KadimDil() {
     setBusy(false);
     busyRef.current = false;
     setGameOver(false);
+    setReviewIndex(-1);
+    setReportingItem(null);
     setFeedback(null);
     setAnswerValue('');
     setHintsByQuestion({});
@@ -345,7 +355,12 @@ export default function KadimDil() {
               snapshot.forEach((docSnap) => {
                 const data = docSnap.data();
                 if (Array.isArray(data?.items)) {
-                  next[docSnap.id] = sortCatalogItems(data.items);
+                  next[docSnap.id] = sortCatalogItems(
+                    data.items.map((it) => ({
+                      ...it,
+                      a: toTurkishTitleCase(it.a),
+                    }))
+                  );
                 }
               });
               writeLocalJson(LOCAL_CATALOG_KEY, next);
@@ -395,6 +410,36 @@ export default function KadimDil() {
     };
   }, []);
 
+  // Subscribe to error reports when signed in as admin
+  useEffect(() => {
+    if (!isAdmin || !db) return undefined;
+
+    const reportsRef = collection(
+      db,
+      'artifacts',
+      appId,
+      'public',
+      'data',
+      'kadim_dil_reports'
+    );
+    const unsub = onSnapshot(
+      reportsRef,
+      (snapshot) => {
+        const list = [];
+        snapshot.forEach((docSnap) => {
+          list.push({ id: docSnap.id, ...docSnap.data() });
+        });
+        list.sort((x, y) => (y.createdAt || 0) - (x.createdAt || 0));
+        setReports(list);
+        writeLocalJson(LOCAL_REPORTS_KEY, list);
+      },
+      () => {
+        // Keep local reports fallback on read error
+      }
+    );
+    return () => unsub();
+  }, [isAdmin]);
+
   useEffect(() => {
     return () => {
       clearInterval(timerRef.current);
@@ -413,7 +458,10 @@ export default function KadimDil() {
     sfx('end');
     setBusy(true);
     busyRef.current = true;
-    setGame((prev) => (prev ? { ...prev, currentIndex: -1 } : prev));
+    setReviewIndex(-1);
+    setGame((prev) =>
+      prev ? { ...prev, currentIndex: -1, ended: true } : prev
+    );
     setGameOver(true);
   }, [sfx, stopQuestionCountdown, stopSpeech]);
 
@@ -652,6 +700,7 @@ export default function KadimDil() {
         statuses: roundItems.map(() => ''),
         currentIndex: -1,
         timeLeft: TL,
+        ended: false,
       };
 
       sfx('start');
@@ -833,9 +882,9 @@ export default function KadimDil() {
       const sanitizedItem = {
         id: itemId,
         h: payload.h,
-        a: payload.a.trim(),
+        a: toTurkishTitleCase(payload.a),
         q: payload.q.trim(),
-        a0: payload.a0 || payload.a.trim(),
+        a0: payload.a0 || toTurkishTitleCase(payload.a),
       };
 
       const exists = currentList.some((it) => it.id === itemId);
@@ -1022,12 +1071,95 @@ export default function KadimDil() {
     );
   };
 
-  const isPlaying = Boolean(game);
-  const currentItem =
-    game && game.currentIndex >= 0 ? game.items[game.currentIndex] : null;
+  const submitQuestionReport = useCallback(
+    async (item, message) => {
+      const reportId = `rep-${Date.now().toString(36)}-${Math.random()
+        .toString(36)
+        .slice(2, 6)}`;
+      const reportDoc = {
+        id: reportId,
+        cat,
+        itemId: item.id,
+        h: item.h,
+        a: item.a,
+        q: item.q,
+        message: String(message || '').trim().slice(0, 300),
+        createdAt: Date.now(),
+      };
+
+      setReports((prev) => {
+        const next = [reportDoc, ...prev];
+        writeLocalJson(LOCAL_REPORTS_KEY, next);
+        return next;
+      });
+
+      if (db) {
+        try {
+          if (auth) {
+            if (typeof auth.authStateReady === 'function') {
+              await auth.authStateReady();
+            }
+            if (!auth.currentUser) {
+              await signInAnonymously(auth);
+            }
+          }
+          await setDoc(
+            doc(
+              db,
+              'artifacts',
+              appId,
+              'public',
+              'data',
+              'kadim_dil_reports',
+              reportId
+            ),
+            reportDoc
+          );
+        } catch {
+          // Local storage report remains saved
+        }
+      }
+    },
+    [cat]
+  );
+
+  const dismissReport = useCallback(async (reportId) => {
+    setReports((prev) => {
+      const next = prev.filter((r) => r.id !== reportId);
+      writeLocalJson(LOCAL_REPORTS_KEY, next);
+      return next;
+    });
+
+    if (db) {
+      try {
+        await deleteDoc(
+          doc(
+            db,
+            'artifacts',
+            appId,
+            'public',
+            'data',
+            'kadim_dil_reports',
+            reportId
+          )
+        );
+      } catch {
+        // Local dismissal stays applied
+      }
+    }
+  }, []);
+
+  const isPlaying = Boolean(game && !game.ended);
+  const reviewMode = Boolean(game && game.ended && !gameOver);
   const activeItems = game ? game.items : items;
   const activeStatuses = game ? game.statuses : [];
-  const activeIndex = game ? game.currentIndex : -1;
+  const activeIndex = isPlaying
+    ? game.currentIndex
+    : reviewMode
+    ? reviewIndex
+    : -1;
+  const currentItem =
+    activeIndex >= 0 && game ? game.items[activeIndex] || null : null;
   const currentHints = useMemo(
     () => (activeIndex >= 0 ? hintsByQuestion[activeIndex] || {} : {}),
     [activeIndex, hintsByQuestion]
@@ -1065,7 +1197,7 @@ export default function KadimDil() {
         if (!e.target.closest('#sheet, #tabs')) {
           setSheetOpen(false);
         }
-        if (game && !e.target.closest('button, input, textarea, select, a')) {
+        if (isPlaying && !e.target.closest('button, input, textarea, select, a')) {
           inputRef.current?.focus();
         }
       }}
@@ -1102,6 +1234,7 @@ export default function KadimDil() {
         roundIndex={safeRoundIndex}
         ringAnimKey={ringAnimKey}
         adminMode={adminMode && isAdmin}
+        reviewMode={reviewMode}
         mobileFocusMode={mobileFocusMode}
         muted={muted}
         onToggleMute={() => setMuted((m) => !m)}
@@ -1109,14 +1242,20 @@ export default function KadimDil() {
         currentHints={currentHints}
         feedback={feedback}
         onFocusInput={() => inputRef.current?.focus()}
-        onLetterClick={(it) => {
+        onLetterClick={(it, idx) => {
+          if (reviewMode) {
+            setReviewIndex(idx);
+            return;
+          }
           setEditError('');
           setEditingItem(it);
         }}
+        onReportItem={(it) => setReportingItem(it)}
       />
 
       <CevapAlani
         isPlaying={isPlaying}
+        reviewMode={reviewMode}
         itemsLength={items.length}
         answerValue={answerValue}
         onAnswerChange={(val) => {
@@ -1138,6 +1277,8 @@ export default function KadimDil() {
         onHint={() => triggerHint()}
         onSubmit={() => submitAnswer()}
         onToggleMic={toggleMic}
+        onReplay={() => goHome(false)}
+        onShowSummary={() => setGameOver(true)}
       />
 
       <TurSeciciSheet
@@ -1167,6 +1308,11 @@ export default function KadimDil() {
         onClick={() => setAdminPanelOpen(true)}
       >
         {isAdmin ? '🔓' : '🔒'}
+        {isAdmin && reports.length > 0 && (
+          <span className="kd-lk-dot" aria-label={`${reports.length} hata bildirimi`}>
+            !
+          </span>
+        )}
       </button>
 
       <YoneticiPanelModal
@@ -1176,6 +1322,7 @@ export default function KadimDil() {
         adminEmails={KADIM_DIL_ADMIN_EMAILS}
         catalog={catalog}
         imageMap={imageMap}
+        reports={reports}
         activeCat={cat}
         ringEditMode={adminMode}
         onToggleRingEditMode={() => {
@@ -1190,6 +1337,7 @@ export default function KadimDil() {
         onSaveItem={saveCatalogItem}
         onDeleteItem={deleteCatalogItem}
         onResetCategory={resetCatalogCategory}
+        onDismissReport={dismissReport}
       />
 
       <SoruDuzenleModal
@@ -1223,6 +1371,14 @@ export default function KadimDil() {
         isOpen={gameOver}
         statuses={activeStatuses}
         onReplay={() => goHome(false)}
+        onReview={() => setGameOver(false)}
+      />
+
+      <HataBildirModal
+        key={reportingItem ? reportingItem.id : 'no-report'}
+        item={reportingItem}
+        onClose={() => setReportingItem(null)}
+        onSubmit={submitQuestionReport}
       />
     </div>
   );
