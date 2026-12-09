@@ -18,18 +18,34 @@ export default function CevapAlani({
 }) {
   const hintShortcutLabel = isApplePlatform ? '⌘ Cmd' : 'Ctrl';
 
+  const keepKeyboardFocus = (e) => {
+    e.preventDefault();
+  };
+
   return (
     <>
-      <input
-        ref={inputRef}
-        id="inp"
-        value={answerValue}
-        onChange={(e) => onAnswerChange(e.target.value)}
-        autoComplete="off"
-        autoCapitalize="off"
-        spellCheck={false}
-        aria-label="Cevabınız"
-      />
+      <form
+        className="kd-inp-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          onSubmit?.();
+        }}
+      >
+        <input
+          ref={inputRef}
+          id="inp"
+          type="text"
+          name="kadimdil-answer"
+          value={answerValue}
+          onChange={(e) => onAnswerChange(e.target.value)}
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          enterKeyHint="send"
+          aria-label="Cevabınız"
+        />
+      </form>
 
       <div className="row" id="ctl">
         {!isPlaying ? (
@@ -43,7 +59,13 @@ export default function CevapAlani({
           </>
         ) : (
           <>
-            <button className="ps" id="pas" type="button" onClick={onPass}>
+            <button
+              className="ps"
+              id="pas"
+              type="button"
+              onMouseDown={keepKeyboardFocus}
+              onClick={onPass}
+            >
               Pas
             </button>
             <button
@@ -52,11 +74,18 @@ export default function CevapAlani({
               type="button"
               disabled={!canUseHint}
               title={`İpucu (${hintShortcutLabel})`}
+              onMouseDown={keepKeyboardFocus}
               onClick={onHint}
             >
               💡 İpucu
             </button>
-            <button className="sec" id="ok" type="button" onClick={onSubmit}>
+            <button
+              className="sec"
+              id="ok"
+              type="button"
+              onMouseDown={keepKeyboardFocus}
+              onClick={onSubmit}
+            >
               Cevapla
             </button>
             {hasMic && (
@@ -64,6 +93,7 @@ export default function CevapAlani({
                 className={`mic ${micOn ? 'live' : ''}`}
                 id="mc"
                 type="button"
+                onMouseDown={keepKeyboardFocus}
                 onClick={onToggleMic}
               >
                 {micOn ? '🎤 Dinliyor' : '🎤 Kapalı'}

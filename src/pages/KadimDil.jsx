@@ -103,6 +103,18 @@ export default function KadimDil() {
   const [hasMic, setHasMic] = useState(false);
   const [micOn, setMicOn] = useState(false);
   const [hitKey, setHitKey] = useState('');
+  const [viewportMetrics, setViewportMetrics] = useState(() => ({
+    width: typeof window !== 'undefined' ? window.innerWidth : 1024,
+    height:
+      typeof window !== 'undefined'
+        ? Math.round(window.visualViewport?.height || window.innerHeight)
+        : 768,
+    offsetTop:
+      typeof window !== 'undefined'
+        ? Math.round(window.visualViewport?.offsetTop || 0)
+        : 0,
+    keyboardOpen: false,
+  }));
 
   const [toastMsg, setToastMsg] = useState('');
   const [isAdmin, setIsAdmin] = useState(false);
@@ -227,6 +239,61 @@ export default function KadimDil() {
     },
     [stopAll]
   );
+
+  // Track visual viewport on mobile so virtual keyboard never hides boxes or buttons
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+
+    let lastWidth = window.innerWidth;
+    let maxHeightForWidth = Math.round(
+      window.visualViewport?.height || window.innerHeight
+    );
+
+    const syncViewport = () => {
+      const vv = window.visualViewport;
+      const width = Math.round(vv?.width || window.innerWidth);
+      const height = Math.round(vv?.height || window.innerHeight);
+      const offsetTop = Math.round(vv?.offsetTop || 0);
+
+      if (Math.abs(width - lastWidth) > 40) {
+        lastWidth = width;
+        maxHeightForWidth = height;
+      } else if (height > maxHeightForWidth) {
+        maxHeightForWidth = height;
+      }
+
+      const isMobileWidth = width <= 799;
+      const heightDropped = maxHeightForWidth - height > 110;
+      const keyboardOpen = isMobileWidth && (heightDropped || height < 560);
+
+      setViewportMetrics((prev) => {
+        if (
+          prev.width === width &&
+          prev.height === height &&
+          prev.offsetTop === offsetTop &&
+          prev.keyboardOpen === keyboardOpen
+        ) {
+          return prev;
+        }
+        return { width, height, offsetTop, keyboardOpen };
+      });
+    };
+
+    syncViewport();
+
+    const vv = window.visualViewport;
+    window.addEventListener('resize', syncViewport);
+    window.addEventListener('orientationchange', syncViewport);
+    vv?.addEventListener('resize', syncViewport);
+    vv?.addEventListener('scroll', syncViewport);
+
+    return () => {
+      window.removeEventListener('resize', syncViewport);
+      window.removeEventListener('orientationchange', syncViewport);
+      vv?.removeEventListener('resize', syncViewport);
+      vv?.removeEventListener('scroll', syncViewport);
+    };
+  }, []);
 
   // Sync page title
   useEffect(() => {
@@ -977,10 +1044,23 @@ export default function KadimDil() {
     return false;
   }, [busy, currentHints, currentItem, isPlaying]);
 
+  const mobileFocusMode = Boolean(
+    isPlaying && currentItem && viewportMetrics.keyboardOpen
+  );
+  const pageStyle = mobileFocusMode
+    ? {
+        '--th': TC[cat],
+        '--kd-vvh': `${viewportMetrics.height}px`,
+        '--kd-vvt': `${viewportMetrics.offsetTop}px`,
+      }
+    : { '--th': TC[cat] };
+
   return (
     <div
-      className={`kadim-dil-page ${adminMode ? 'adm' : ''}`}
-      style={{ '--th': TC[cat] }}
+      className={`kadim-dil-page ${adminMode ? 'adm' : ''} ${
+        mobileFocusMode ? 'mf-active' : ''
+      }`.trim()}
+      style={pageStyle}
       onClick={(e) => {
         if (!e.target.closest('#sheet, #tabs')) {
           setSheetOpen(false);
@@ -1022,6 +1102,9 @@ export default function KadimDil() {
         roundIndex={safeRoundIndex}
         ringAnimKey={ringAnimKey}
         adminMode={adminMode && isAdmin}
+        mobileFocusMode={mobileFocusMode}
+        muted={muted}
+        onToggleMute={() => setMuted((m) => !m)}
         answerValue={answerValue}
         currentHints={currentHints}
         feedback={feedback}
