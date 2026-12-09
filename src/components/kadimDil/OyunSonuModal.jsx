@@ -29,7 +29,7 @@ export default function OyunSonuModal({
 
         <p className="ov-note">
           💡 Halkadaki harflere tıklayarak soruların doğru cevaplarını
-          inceleyebilir ve hatalı gördüğünüz soruları bildirebilirsiniz.
+          inceleyebilirsiniz.
         </p>
       </div>
     </div>
