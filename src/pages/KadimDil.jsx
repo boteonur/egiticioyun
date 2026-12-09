@@ -17,6 +17,7 @@ import {
   foldTurkish,
   getDefaultCatalog,
   getNextQuestionIndex,
+  matchKadimDilAnswer,
   sortCatalogItems,
   toTurkishTitleCase,
 } from '../utils/kadimDilUtils.js';
@@ -532,11 +533,17 @@ export default function KadimDil() {
       if (!curGame || busyRef.current || curGame.currentIndex < 0) return;
       const item = curGame.items[curGame.currentIndex];
       const raw = typeof overrideVal === 'string' ? overrideVal : answerRef.current;
-      const userFolded = foldTurkish(raw);
-      if (!userFolded) return;
+      if (!foldTurkish(raw)) return;
 
-      if (userFolded === foldTurkish(item.a)) {
-        setFeedback({ type: 'ok', text: 'Doğru!' });
+      const { matched, corrected } = matchKadimDilAnswer(raw, item.a);
+      if (matched) {
+        if (corrected) {
+          setAnswerValue(item.a);
+          answerRef.current = item.a;
+          setFeedback({ type: 'ok', text: `Doğru! (${item.a})` });
+        } else {
+          setFeedback({ type: 'ok', text: 'Doğru!' });
+        }
         finishQuestion('ok');
       } else {
         setFeedback({ type: 'bad', text: `Cevap: ${item.a}` });
@@ -640,8 +647,12 @@ export default function KadimDil() {
       answerRef.current = clipped;
 
       clearTimeout(vtRef.current);
-      if (clipped && clipped.split(' ').length >= expectedWordsCount) {
-        const isFinal = e.results[e.results.length - 1].isFinal;
+      const isFinal = Boolean(e.results[e.results.length - 1]?.isFinal);
+      const canSubmitByCount =
+        Boolean(clipped) && clipped.split(' ').length >= expectedWordsCount;
+      const canSubmitByMatch =
+        Boolean(clipped) && isFinal && matchKadimDilAnswer(clipped, item.a).matched;
+      if (canSubmitByCount || canSubmitByMatch) {
         vtRef.current = setTimeout(() => {
           submitRef.current(clipped);
         }, isFinal ? 150 : 700);

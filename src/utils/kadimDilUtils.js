@@ -40,6 +40,106 @@ export function foldTurkish(str) {
 }
 
 /**
+ * Computes Optimal String Alignment (Damerau-Levenshtein) edit distance.
+ * Counts insertion, deletion, substitution, and adjacent transposition as 1 edit.
+ */
+export function damerauLevenshtein(a, b) {
+  if (a === b) return 0;
+  const alen = a.length;
+  const blen = b.length;
+  if (!alen) return blen;
+  if (!blen) return alen;
+
+  const dp = Array.from({ length: alen + 1 }, () => new Array(blen + 1).fill(0));
+  for (let i = 0; i <= alen; i += 1) dp[i][0] = i;
+  for (let j = 0; j <= blen; j += 1) dp[0][j] = j;
+
+  for (let i = 1; i <= alen; i += 1) {
+    for (let j = 1; j <= blen; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let val = Math.min(
+        dp[i - 1][j] + 1,
+        dp[i][j - 1] + 1,
+        dp[i - 1][j - 1] + cost
+      );
+      if (
+        i > 1 &&
+        j > 1 &&
+        a[i - 1] === b[j - 2] &&
+        a[i - 2] === b[j - 1]
+      ) {
+        val = Math.min(val, dp[i - 2][j - 2] + 1);
+      }
+      dp[i][j] = val;
+    }
+  }
+  return dp[alen][blen];
+}
+
+function getAllowedWordDistance(targetWord, userWord) {
+  const len = targetWord.length;
+  if (len <= 2) return 0;
+  if (len === 3) {
+    // Allow 1 only for an accidental extra/doubled letter with matching start (e.g. daag -> dag)
+    return userWord.length === 4 && userWord[0] === targetWord[0] ? 1 : 0;
+  }
+  if (len <= 7) return 1;
+  return 2;
+}
+
+/**
+ * Matches user answer against target answer with strict 1-2 letter typo tolerance.
+ * Returns { matched: boolean, corrected: boolean }.
+ */
+export function matchKadimDilAnswer(userRaw, targetRaw) {
+  const userFolded = foldTurkish(userRaw);
+  const targetFolded = foldTurkish(targetRaw);
+
+  if (!userFolded || !targetFolded) {
+    return { matched: false, corrected: false };
+  }
+  if (userFolded === targetFolded) {
+    return { matched: true, corrected: false };
+  }
+
+  const userWords = userFolded.split(' ');
+  const targetWords = targetFolded.split(' ');
+  const totalChars = targetFolded.replace(/ /g, '').length;
+  const maxTotalEdits = totalChars < 8 ? 1 : totalChars < 19 ? 2 : 3;
+
+  if (userWords.length === targetWords.length) {
+    let totalEdits = 0;
+    for (let i = 0; i < targetWords.length; i += 1) {
+      const tw = targetWords[i];
+      const uw = userWords[i];
+      const dist = damerauLevenshtein(uw, tw);
+      const allowed = getAllowedWordDistance(tw, uw);
+      if (dist > allowed) {
+        return { matched: false, corrected: false };
+      }
+      totalEdits += dist;
+      if (totalEdits > maxTotalEdits) {
+        return { matched: false, corrected: false };
+      }
+    }
+    return { matched: totalEdits > 0, corrected: totalEdits > 0 };
+  }
+
+  // Handle occasional speech-to-text merged/split space (off by 1 word) on longer phrases
+  if (Math.abs(userWords.length - targetWords.length) === 1 && totalChars >= 6) {
+    const userCompact = userWords.join('');
+    const targetCompact = targetWords.join('');
+    const allowedCompact = totalChars >= 12 ? 2 : 1;
+    const dist = damerauLevenshtein(userCompact, targetCompact);
+    if (dist <= allowedCompact) {
+      return { matched: true, corrected: true };
+    }
+  }
+
+  return { matched: false, corrected: false };
+}
+
+/**
  * Generates a stable unique ID for new questions.
  */
 export function createQuestionId(cat) {
