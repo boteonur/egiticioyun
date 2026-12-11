@@ -1,0 +1,1563 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Orbitron:wght@700;900&display=swap');
+
+.kutle-page {
+  min-height: 100svh;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+  color: #eef2ff;
+  background:
+    radial-gradient(ellipse 80% 48% at 50% 8%, rgba(56, 189, 248, 0.16), transparent 65%),
+    radial-gradient(circle at 15% 85%, rgba(245, 158, 11, 0.12), transparent 45%),
+    radial-gradient(circle at 88% 82%, rgba(99, 102, 241, 0.14), transparent 45%),
+    linear-gradient(180deg, #0b1120 0%, #111827 52%, #090d16 100%);
+  overflow-x: hidden;
+}
+
+.kutle-page *,
+.kutle-page *::before,
+.kutle-page *::after {
+  box-sizing: border-box;
+}
+
+/* --- TOPBAR --- */
+.kutle-page .kt-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: rgba(15, 23, 42, 0.72);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  backdrop-filter: blur(10px);
+  z-index: 10;
+}
+
+.kutle-page .kt-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.kutle-page .kt-back-link {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #cbd5e1;
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 800;
+  transition: background 0.2s, color 0.2s;
+}
+
+.kutle-page .kt-back-link:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.kutle-page .kt-brand-title {
+  font-weight: 900;
+  font-size: 1.15rem;
+  letter-spacing: 0.08em;
+  background: linear-gradient(180deg, #fef08a, #f59e0b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.kutle-page .kt-round-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  background: rgba(56, 189, 248, 0.15);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  color: #7dd3fc;
+}
+
+.kutle-page .kt-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kutle-page .kt-icon-btn {
+  height: 34px;
+  min-width: 34px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.07);
+  color: #f8fafc;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.12s;
+}
+
+.kutle-page .kt-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.kutle-page .kt-icon-btn:active {
+  transform: scale(0.95);
+}
+
+/* --- 3D METALLIC SPHERES (5 Metal Tiers - Number Only!) --- */
+.kutle-page .kt-ball {
+  position: relative;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  font-family: 'Orbitron', 'Nunito', sans-serif;
+  font-weight: 900;
+  box-shadow:
+    inset -4px -5px 10px rgba(0, 0, 0, 0.55),
+    inset 3px 3px 7px rgba(255, 255, 255, 0.55),
+    0 5px 10px rgba(0, 0, 0, 0.5);
+}
+
+.kutle-page .kt-ball::before {
+  content: "";
+  position: absolute;
+  top: 13%;
+  left: 19%;
+  width: 30%;
+  height: 18%;
+  border-radius: 50%;
+  background: radial-gradient(rgba(255, 255, 255, 0.85), transparent 75%);
+  transform: rotate(-28deg);
+  pointer-events: none;
+}
+
+/* Alüminyum (3) - mat açık gümüş/mavi alüminyum doku */
+.kutle-page .kt-ball.metal-aluminum {
+  background: radial-gradient(circle at 32% 28%, #f1f5f9 0%, #cbd5e1 38%, #64748b 82%, #334155 100%);
+  border: 2px solid #e2e8f0;
+  color: #0f172a;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+/* Demir (4) - koyu dökme çelik / antrasit demir */
+.kutle-page .kt-ball.metal-iron {
+  background: radial-gradient(circle at 32% 28%, #94a3b8 0%, #475569 40%, #1e293b 82%, #090d16 100%);
+  border: 2px solid #94a3b8;
+  color: #f8fafc;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.8);
+}
+
+/* Bakır (6) - kızıl-bronz parlak bakır */
+.kutle-page .kt-ball.metal-copper {
+  background: radial-gradient(circle at 32% 28%, #fed7aa 0%, #ea580c 44%, #9a3412 82%, #431407 100%);
+  border: 2px solid #fdba74;
+  color: #fff7ed;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.75);
+}
+
+/* Gümüş (8) - parlak ayna krom gümüş */
+.kutle-page .kt-ball.metal-silver {
+  background: radial-gradient(circle at 30% 26%, #ffffff 0%, #e0f2fe 34%, #94a3b8 76%, #334155 100%);
+  border: 2px solid #ffffff;
+  color: #0f172a;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
+  box-shadow:
+    inset -4px -5px 10px rgba(15, 23, 42, 0.45),
+    inset 3px 3px 8px #ffffff,
+    0 0 14px rgba(186, 230, 253, 0.45),
+    0 5px 10px rgba(0, 0, 0, 0.5);
+}
+
+/* Altın (10) - ışıltılı saf altın */
+.kutle-page .kt-ball.metal-gold {
+  background: radial-gradient(circle at 30% 26%, #fef9c3 0%, #facc15 38%, #d97706 78%, #78350f 100%);
+  border: 2px solid #fef08a;
+  color: #422006;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+  box-shadow:
+    inset -4px -5px 10px rgba(120, 53, 15, 0.6),
+    inset 3px 3px 8px #fef9c3,
+    0 0 18px rgba(250, 204, 21, 0.6),
+    0 5px 12px rgba(0, 0, 0, 0.55);
+}
+
+.kutle-page .kt-ball-num {
+  position: relative;
+  z-index: 1;
+  line-height: 1;
+}
+
+/* --- ARENA LAYOUT --- */
+.kutle-page .kt-arena {
+  flex: 1;
+  width: 100%;
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 8px 12px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* --- 15-BALL PYRAMID (UPPER ZONE) --- */
+.kutle-page .kt-upper-zone {
+  display: flex;
+  justify-content: center;
+  padding-top: 2px;
+}
+
+.kutle-page .kt-pyramid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 22px;
+  border-radius: 24px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+}
+
+.kutle-page .kt-pyramid-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.kutle-page .kt-ball-wrap {
+  position: relative;
+  width: clamp(32px, 5.2vw, 44px);
+  height: clamp(32px, 5.2vw, 44px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kutle-page .kt-pyramid .kt-ball {
+  width: 100%;
+  height: 100%;
+  font-size: clamp(0.78rem, 1.5vw, 1rem);
+  transition: transform 0.3s, opacity 0.3s, filter 0.3s;
+}
+
+.kutle-page .kt-pyramid .kt-ball.used {
+  opacity: 0.16;
+  filter: grayscale(0.85);
+  transform: scale(0.82);
+  box-shadow: none;
+  border-style: dashed;
+}
+
+.kutle-page .kt-pyramid .kt-ball.active {
+  transform: scale(1.16);
+  z-index: 2;
+}
+
+.kutle-page .kt-pyramid .kt-ball.opening {
+  animation: kt-levitate 1.05s cubic-bezier(0.3, 1.5, 0.5, 1) infinite;
+  z-index: 3;
+}
+
+.kutle-page .kt-ball-aura {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid #38bdf8;
+  box-shadow: 0 0 16px #38bdf8, inset 0 0 10px rgba(56, 189, 248, 0.6);
+  animation: kt-pulse-ring 1.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* --- MIDDLE STAGE (OPENING / QUESTION / CHOOSING / ROLLING) --- */
+.kutle-page .kt-middle-zone {
+  position: relative;
+  min-height: 225px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+}
+
+.kutle-page .kt-stage-card {
+  width: min(96vw, 620px);
+  padding: 16px 20px;
+  border-radius: 22px;
+  background: linear-gradient(165deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.95));
+  border: 1.5px solid rgba(56, 189, 248, 0.36);
+  box-shadow:
+    0 0 36px rgba(56, 189, 248, 0.15),
+    0 18px 40px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(12px);
+  animation: kt-card-in 0.28s cubic-bezier(0.25, 1.3, 0.5, 1);
+}
+
+/* Magical Opening Stage */
+.kutle-page .kt-opening-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 26px 20px;
+  border-color: rgba(250, 204, 21, 0.5);
+  background: radial-gradient(circle at 50% 45%, rgba(250, 204, 21, 0.16), rgba(15, 23, 42, 0.92) 70%);
+}
+
+.kutle-page .kt-magic-burst {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kutle-page .kt-hero-ball {
+  width: 68px;
+  height: 68px;
+  font-size: 1.55rem;
+  z-index: 2;
+  animation: kt-orb-open 1.1s cubic-bezier(0.22, 1.5, 0.5, 1);
+}
+
+.kutle-page .kt-magic-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2.5px dashed rgba(250, 204, 21, 0.75);
+  animation: kt-spin-burst 2.2s linear infinite;
+}
+
+.kutle-page .kt-magic-ring.r2 {
+  inset: -12px;
+  border-color: rgba(56, 189, 248, 0.65);
+  animation-direction: reverse;
+  animation-duration: 1.6s;
+}
+
+.kutle-page .kt-opening-caption {
+  margin-top: 12px;
+  font-weight: 900;
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+  color: #fde047;
+  text-shadow: 0 0 14px rgba(250, 204, 21, 0.55);
+}
+
+/* Question Card */
+.kutle-page .kt-q-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.kutle-page .kt-q-ball-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 0.85rem;
+  color: #e2e8f0;
+}
+
+.kutle-page .kt-mini-ball {
+  width: 28px;
+  height: 28px;
+  font-size: 0.82rem;
+}
+
+.kutle-page .kt-q-type-tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 800;
+  background: rgba(99, 102, 241, 0.2);
+  border: 1px solid rgba(129, 140, 248, 0.4);
+  color: #c7d2fe;
+}
+
+.kutle-page .kt-q-timer {
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  font-size: 0.9rem;
+  color: #38bdf8;
+}
+
+.kutle-page .kt-q-timer.warn {
+  color: #f87171;
+  animation: kt-blink 0.7s ease-in-out infinite;
+}
+
+.kutle-page .kt-q-bar-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.kutle-page .kt-q-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #22c55e, #38bdf8);
+  transition: width 0.35s linear;
+}
+
+.kutle-page .kt-q-bar-fill.warn {
+  background: linear-gradient(90deg, #ef4444, #f97316);
+}
+
+.kutle-page .kt-q-text {
+  margin: 0 0 14px;
+  font-size: clamp(0.98rem, 2.1vw, 1.16rem);
+  font-weight: 800;
+  line-height: 1.38;
+  color: #f8fafc;
+  text-align: center;
+}
+
+.kutle-page .kt-mcq-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px;
+}
+
+.kutle-page .kt-opt-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(148, 163, 184, 0.26);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f1f5f9;
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.92rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.18s, border-color 0.18s, transform 0.1s;
+}
+
+.kutle-page .kt-opt-btn:hover:not(:disabled) {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: #38bdf8;
+}
+
+.kutle-page .kt-opt-btn.picked {
+  background: rgba(56, 189, 248, 0.25);
+  border-color: #38bdf8;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+}
+
+.kutle-page .kt-opt-btn:disabled {
+  cursor: default;
+  opacity: 0.78;
+}
+
+.kutle-page .kt-opt-letter {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-size: 0.8rem;
+  font-weight: 900;
+  background: rgba(56, 189, 248, 0.2);
+  color: #7dd3fc;
+}
+
+.kutle-page .kt-tf-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.kutle-page .kt-tf-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 16px;
+  border-radius: 16px;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 900;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: transform 0.12s, filter 0.18s;
+}
+
+.kutle-page .kt-tf-btn.true-btn {
+  background: rgba(34, 197, 94, 0.18);
+  border-color: rgba(34, 197, 94, 0.55);
+  color: #86efac;
+}
+
+.kutle-page .kt-tf-btn.false-btn {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(239, 68, 68, 0.55);
+  color: #fca5a5;
+}
+
+.kutle-page .kt-tf-btn.picked {
+  filter: brightness(1.25);
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.25);
+}
+
+.kutle-page .kt-text-form {
+  display: flex;
+  gap: 8px;
+}
+
+.kutle-page .kt-text-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 14px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.85);
+  color: #fff;
+  font: inherit;
+  font-size: 0.98rem;
+  font-weight: 700;
+  outline: none;
+}
+
+.kutle-page .kt-text-form input:focus {
+  border-color: #38bdf8;
+}
+
+.kutle-page .kt-submit-btn {
+  padding: 11px 20px;
+  border-radius: 14px;
+  border: 0;
+  background: linear-gradient(180deg, #38bdf8, #0284c7);
+  color: #fff;
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.kutle-page .kt-wait-note {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #fde047;
+}
+
+/* --- DIRECTION CHOOSER (AL / AT / KENDİ KEFEM / RAKİP KEFE) --- */
+.kutle-page .kt-choice-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.kutle-page .kt-choice-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 900;
+  margin-bottom: 6px;
+}
+
+.kutle-page .kt-choice-badge.ok {
+  background: rgba(34, 197, 94, 0.2);
+  border: 1px solid rgba(34, 197, 94, 0.55);
+  color: #86efac;
+}
+
+.kutle-page .kt-choice-badge.bad {
+  background: rgba(239, 68, 68, 0.2);
+  border: 1px solid rgba(239, 68, 68, 0.55);
+  color: #fca5a5;
+}
+
+.kutle-page .kt-choice-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.kutle-page .kt-choice-info h4 {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+  color: #fff;
+}
+
+.kutle-page .kt-choice-info p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: #cbd5e1;
+  line-height: 1.35;
+}
+
+.kutle-page .kt-choice-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.kutle-page .kt-dir-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 12px 10px;
+  border-radius: 16px;
+  border: 2px solid rgba(148, 163, 184, 0.3);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.14s, border-color 0.2s, background 0.2s;
+}
+
+.kutle-page .kt-dir-btn.take {
+  border-color: rgba(34, 197, 94, 0.55);
+  background: rgba(34, 197, 94, 0.14);
+}
+
+.kutle-page .kt-dir-btn.send-opp {
+  border-color: rgba(245, 158, 11, 0.6);
+  background: rgba(245, 158, 11, 0.14);
+}
+
+.kutle-page .kt-dir-btn.discard {
+  border-color: rgba(248, 113, 113, 0.55);
+  background: rgba(239, 68, 68, 0.13);
+}
+
+.kutle-page .kt-dir-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.15);
+}
+
+.kutle-page .kt-dir-btn.selected {
+  box-shadow: 0 0 0 3px #fde047, 0 0 20px rgba(250, 204, 21, 0.45);
+}
+
+.kutle-page .kt-dir-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.kutle-page .kt-dir-ic {
+  font-size: 1.4rem;
+}
+
+.kutle-page .kt-dir-title {
+  font-weight: 900;
+  font-size: 0.98rem;
+}
+
+.kutle-page .kt-dir-btn small {
+  font-size: 0.75rem;
+  color: #cbd5e1;
+  font-weight: 700;
+}
+
+/* --- ROLLING BALL TRAJECTORY ANIMATIONS --- */
+.kutle-page .kt-roll-stage {
+  width: 100%;
+  min-height: 170px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  pointer-events: none;
+}
+
+.kutle-page .kt-roll-banner {
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1.5px solid rgba(250, 204, 21, 0.55);
+  color: #fef08a;
+  font-weight: 800;
+  font-size: 0.9rem;
+  text-align: center;
+  max-width: 92vw;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  z-index: 6;
+}
+
+.kutle-page .kt-rolling-orb-track {
+  margin-top: 16px;
+}
+
+.kutle-page .kt-rolling-orb {
+  width: 60px;
+  height: 60px;
+  font-size: 1.35rem;
+}
+
+.kutle-page .kt-rolling-orb-track.dest-p1 {
+  animation: kt-roll-left 1.25s cubic-bezier(0.32, 0.08, 0.25, 1) forwards;
+}
+
+.kutle-page .kt-rolling-orb-track.dest-p2 {
+  animation: kt-roll-right 1.25s cubic-bezier(0.32, 0.08, 0.25, 1) forwards;
+}
+
+.kutle-page .kt-rolling-orb-track.dest-out {
+  animation: kt-roll-middle-out 1.28s cubic-bezier(0.36, 0, 0.4, 1) forwards;
+}
+
+.kutle-page .kt-rolling-orb-track.dest-single-in {
+  animation: kt-roll-center-in 1.18s cubic-bezier(0.32, 0.08, 0.25, 1) forwards;
+}
+
+.kutle-page .kt-rolling-orb-track.dest-single-out {
+  animation: kt-roll-side-out 1.2s cubic-bezier(0.36, 0, 0.4, 1) forwards;
+}
+
+/* --- DIGITAL SCALES & 6-BALL PANS (LOWER ZONE) --- */
+.kutle-page .kt-scales-zone {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  padding-top: 4px;
+}
+
+.kutle-page .kt-scales-zone.single .kt-scale-unit {
+  width: min(94vw, 390px);
+}
+
+.kutle-page .kt-scales-zone.double {
+  gap: 0;
+}
+
+.kutle-page .kt-scales-zone.double .kt-scale-unit {
+  flex: 1 1 0;
+  max-width: 420px;
+}
+
+.kutle-page .kt-scales-gap {
+  flex: 0 0 clamp(22px, 5vw, 64px);
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kutle-page .kt-gap-chute {
+  width: 4px;
+  height: 75%;
+  border-radius: 999px;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(148, 163, 184, 0.22) 0 6px,
+    transparent 6px 12px
+  );
+}
+
+.kutle-page .kt-scale-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.kutle-page .kt-pan-assembly {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.kutle-page .kt-pan-assembly.impact {
+  animation: kt-pan-spring 0.55s cubic-bezier(0.25, 1.6, 0.45, 1);
+}
+
+/* 6 Ghost/Filled Slots in 3-2-1 Pyramid above Pan */
+.kutle-page .kt-pan-slots {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  margin-bottom: -3px;
+  z-index: 2;
+}
+
+.kutle-page .kt-pan-slot-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.kutle-page .kt-pan-slot {
+  width: clamp(32px, 5.4vw, 44px);
+  height: clamp(32px, 5.4vw, 44px);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.kutle-page .kt-pan-slot.empty {
+  border: 2px dashed rgba(148, 163, 184, 0.36);
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.06), rgba(15, 23, 42, 0.28));
+}
+
+.kutle-page .kt-slot-ghost-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(148, 163, 184, 0.28);
+}
+
+.kutle-page .kt-pan-ball {
+  width: 100%;
+  height: 100%;
+  font-size: clamp(0.78rem, 1.5vw, 1rem);
+  animation: kt-ball-drop 0.36s cubic-bezier(0.24, 1.45, 0.5, 1);
+}
+
+/* Metallic Pan Dish & Stem */
+.kutle-page .kt-pan-tray {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 78%;
+}
+
+.kutle-page .kt-pan-dish {
+  width: 100%;
+  height: 14px;
+  border-radius: 4px 4px 20px 20px;
+  background: linear-gradient(90deg, #475569, #cbd5e1 35%, #f8fafc 50%, #94a3b8 75%, #334155);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.55);
+}
+
+.kutle-page .kt-pan-stem {
+  width: 18px;
+  height: 10px;
+  background: linear-gradient(90deg, #334155, #94a3b8, #334155);
+}
+
+/* Digital Scale Body */
+.kutle-page .kt-scale-body {
+  width: 92%;
+  padding: 12px 14px 14px;
+  border-radius: 20px 20px 14px 14px;
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  border: 2px solid #334155;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.14),
+    0 12px 26px rgba(0, 0, 0, 0.6);
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+.kutle-page .kt-scale-unit.is-me .kt-scale-body {
+  border-color: rgba(56, 189, 248, 0.55);
+}
+
+.kutle-page .kt-scale-unit.is-target .kt-scale-body {
+  border-color: #facc15;
+  box-shadow: 0 0 24px rgba(250, 204, 21, 0.35), 0 12px 26px rgba(0, 0, 0, 0.6);
+}
+
+.kutle-page .kt-scale-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.kutle-page .kt-scale-owner {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 900;
+  font-size: clamp(0.8rem, 1.8vw, 0.95rem);
+  color: #e2e8f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kutle-page .kt-me-pill {
+  font-style: normal;
+  font-size: 0.65rem;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #0284c7;
+  color: #fff;
+}
+
+.kutle-page .kt-cap-badge {
+  flex: none;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.16);
+  color: #94a3b8;
+}
+
+.kutle-page .kt-cap-badge.full {
+  background: rgba(239, 68, 68, 0.22);
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  color: #fca5a5;
+}
+
+/* Digital LED/LCD Readout (ONLY number, no kg!) */
+.kutle-page .kt-lcd-frame {
+  position: relative;
+  height: clamp(46px, 7vw, 58px);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #02141a, #04242c);
+  border: 2px solid #0e3a47;
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.kutle-page .kt-lcd-glare {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 42%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), transparent);
+  pointer-events: none;
+}
+
+.kutle-page .kt-lcd-digits {
+  font-family: 'Orbitron', monospace;
+  font-weight: 900;
+  font-size: clamp(1.55rem, 3.6vw, 2.15rem);
+  letter-spacing: 0.1em;
+  color: #22d3ee;
+  text-shadow: 0 0 14px rgba(34, 211, 238, 0.75);
+}
+
+.kutle-page .kt-scale-target {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #94a3b8;
+}
+
+.kutle-page .kt-scale-target .ok {
+  color: #4ade80;
+}
+
+/* --- LOBBY & RESULT MODAL --- */
+.kutle-page .kt-lobby-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 14px;
+}
+
+.kutle-page .kt-lobby-card {
+  width: min(96vw, 680px);
+  padding: 26px 24px;
+  border-radius: 28px;
+  background: linear-gradient(165deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.96));
+  border: 1.5px solid rgba(148, 163, 184, 0.24);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.kutle-page .kt-lobby-hero {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.kutle-page .kt-mini-pyramid {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 10px;
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(250, 204, 21, 0.3);
+}
+
+.kutle-page .kt-mini-row {
+  display: flex;
+  gap: 4px;
+}
+
+.kutle-page .kt-xs-ball {
+  width: 24px;
+  height: 24px;
+  font-size: 0.68rem;
+}
+
+.kutle-page .kt-lobby-hero h1 {
+  margin: 0 0 4px;
+  font-size: 2rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  background: linear-gradient(180deg, #fef08a, #f59e0b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.kutle-page .kt-lobby-desc {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #cbd5e1;
+  line-height: 1.4;
+}
+
+.kutle-page .kt-name-field {
+  display: block;
+  margin-bottom: 16px;
+}
+
+.kutle-page .kt-name-field span {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #94a3b8;
+  margin-bottom: 5px;
+}
+
+.kutle-page .kt-name-field input {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(148, 163, 184, 0.3);
+  background: rgba(15, 23, 42, 0.8);
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.98rem;
+}
+
+.kutle-page .kt-lobby-err {
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(239, 68, 68, 0.18);
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  color: #fecaca;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.kutle-page .kt-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.kutle-page .kt-mode-box {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 18px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1.5px solid rgba(56, 189, 248, 0.3);
+}
+
+.kutle-page .kt-mode-box.multi {
+  border-color: rgba(250, 204, 21, 0.38);
+}
+
+.kutle-page .kt-mode-tag {
+  align-self: flex-start;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 900;
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+  margin-bottom: 8px;
+}
+
+.kutle-page .kt-mode-tag.multi {
+  background: rgba(250, 204, 21, 0.18);
+  color: #fde047;
+}
+
+.kutle-page .kt-mode-box h3 {
+  margin: 0 0 6px;
+  font-size: 1.12rem;
+  color: #fff;
+}
+
+.kutle-page .kt-mode-box p {
+  margin: 0 0 14px;
+  font-size: 0.84rem;
+  color: #cbd5e1;
+  line-height: 1.4;
+}
+
+.kutle-page .kt-primary-btn {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 0;
+  background: linear-gradient(180deg, #38bdf8, #0284c7);
+  color: #fff;
+  font: inherit;
+  font-weight: 900;
+  font-size: 0.96rem;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #075985;
+  transition: transform 0.12s, filter 0.18s;
+}
+
+.kutle-page .kt-primary-btn.multi {
+  background: linear-gradient(180deg, #facc15, #d97706);
+  color: #1e1b18;
+  box-shadow: 0 4px 0 #92400e;
+}
+
+.kutle-page .kt-primary-btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.kutle-page .kt-primary-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.kutle-page .kt-join-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.kutle-page .kt-join-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(148, 163, 184, 0.32);
+  background: rgba(15, 23, 42, 0.85);
+  color: #fde047;
+  font-family: 'Orbitron', monospace;
+  font-weight: 900;
+  font-size: 0.9rem;
+  letter-spacing: 0.12em;
+  text-align: center;
+}
+
+.kutle-page .kt-sec-btn {
+  padding: 9px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.09);
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.kutle-page .kt-ghost-btn {
+  width: 100%;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: transparent;
+  color: #94a3b8;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* Waiting Lobby */
+.kutle-page .kt-waiting-card {
+  text-align: center;
+  max-width: 480px;
+}
+
+.kutle-page .kt-lobby-pill {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 900;
+  background: rgba(250, 204, 21, 0.18);
+  color: #fde047;
+  margin-bottom: 8px;
+}
+
+.kutle-page .kt-room-code-box {
+  margin: 16px 0;
+  padding: 16px;
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 2px dashed rgba(250, 204, 21, 0.55);
+}
+
+.kutle-page .kt-room-code {
+  display: block;
+  font-family: 'Orbitron', monospace;
+  font-size: 2.1rem;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  color: #fde047;
+  margin-bottom: 10px;
+}
+
+.kutle-page .kt-copy-row {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.kutle-page .kt-players-slots {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+  text-align: left;
+}
+
+.kutle-page .kt-p-slot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.kutle-page .kt-p-slot.ready {
+  border-color: rgba(34, 197, 94, 0.55);
+  background: rgba(34, 197, 94, 0.1);
+}
+
+.kutle-page .kt-p-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #64748b;
+}
+
+.kutle-page .kt-p-slot.ready .kt-p-dot {
+  background: #22c55e;
+  box-shadow: 0 0 8px #22c55e;
+}
+
+.kutle-page .kt-p-slot strong {
+  display: block;
+  font-size: 0.9rem;
+}
+
+.kutle-page .kt-p-slot small {
+  font-size: 0.74rem;
+  color: #94a3b8;
+}
+
+.kutle-page .kt-waiting-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kutle-page .kt-guest-wait {
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
+  font-weight: 800;
+  font-size: 0.88rem;
+}
+
+/* Result Modal */
+.kutle-page .kt-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(6, 10, 22, 0.82);
+  backdrop-filter: blur(8px);
+}
+
+.kutle-page .kt-modal-card {
+  width: min(94vw, 430px);
+  padding: 26px 22px;
+  border-radius: 26px;
+  text-align: center;
+  background: linear-gradient(165deg, #1e293b, #0f172a);
+  border: 2px solid #facc15;
+  box-shadow: 0 0 50px rgba(250, 204, 21, 0.28), 0 22px 50px rgba(0, 0, 0, 0.65);
+  animation: kt-card-in 0.3s cubic-bezier(0.25, 1.4, 0.5, 1);
+}
+
+.kutle-page .kt-modal-icon {
+  font-size: 3rem;
+  margin-bottom: 6px;
+}
+
+.kutle-page .kt-modal-card h2 {
+  margin: 0 0 6px;
+  font-size: 1.5rem;
+  color: #fef08a;
+}
+
+.kutle-page .kt-modal-sub {
+  margin: 0 0 18px;
+  font-size: 0.88rem;
+  color: #cbd5e1;
+}
+
+.kutle-page .kt-result-scores {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.kutle-page .kt-result-scores.single {
+  grid-template-columns: 1fr;
+}
+
+.kutle-page .kt-res-box {
+  padding: 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1.5px solid rgba(148, 163, 184, 0.25);
+}
+
+.kutle-page .kt-res-box.win {
+  border-color: #4ade80;
+  background: rgba(34, 197, 94, 0.14);
+}
+
+.kutle-page .kt-res-box span {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #cbd5e1;
+}
+
+.kutle-page .kt-res-box strong {
+  display: block;
+  font-family: 'Orbitron', monospace;
+  font-size: 2rem;
+  color: #22d3ee;
+  margin: 4px 0;
+}
+
+.kutle-page .kt-res-box small {
+  font-size: 0.74rem;
+  color: #94a3b8;
+}
+
+.kutle-page .kt-modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* --- KEYFRAMES --- */
+@keyframes kt-pulse-ring {
+  50% {
+    transform: scale(1.16);
+    opacity: 0.55;
+  }
+}
+
+@keyframes kt-levitate {
+  50% {
+    transform: translateY(-6px) scale(1.22);
+  }
+}
+
+@keyframes kt-orb-open {
+  0% {
+    transform: scale(0.35) rotate(-140deg);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.18) rotate(12deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes kt-spin-burst {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes kt-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes kt-blink {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes kt-ball-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-28px) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes kt-pan-spring {
+  0% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(10px);
+  }
+  70% {
+    transform: translateY(-3px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes kt-roll-left {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  75% {
+    transform: translate(-22vw, 130px) rotate(-520deg) scale(0.88);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-24vw, 165px) rotate(-640deg) scale(0.65);
+    opacity: 0;
+  }
+}
+
+@keyframes kt-roll-right {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  75% {
+    transform: translate(22vw, 130px) rotate(520deg) scale(0.88);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(24vw, 165px) rotate(640deg) scale(0.65);
+    opacity: 0;
+  }
+}
+
+@keyframes kt-roll-middle-out {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  65% {
+    transform: translate(0, 190px) rotate(420deg) scale(0.85);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(0, 320px) rotate(720deg) scale(0.35);
+    opacity: 0;
+  }
+}
+
+@keyframes kt-roll-center-in {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  80% {
+    transform: translate(0, 135px) rotate(360deg) scale(0.85);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0, 165px) rotate(450deg) scale(0.6);
+    opacity: 0;
+  }
+}
+
+@keyframes kt-roll-side-out {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(42vw, 120px) rotate(720deg) scale(0.4);
+    opacity: 0;
+  }
+}
+
+/* --- RESPONSIVE --- */
+@media (max-width: 680px) {
+  .kutle-page .kt-mode-grid,
+  .kutle-page .kt-mcq-grid,
+  .kutle-page .kt-players-slots {
+    grid-template-columns: 1fr;
+  }
+
+  .kutle-page .kt-lobby-hero {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .kutle-page .kt-choice-hero {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .kutle-page .kt-scale-body {
+    width: 96%;
+    padding: 9px 8px 11px;
+  }
+
+  .kutle-page .kt-scales-gap {
+    flex: 0 0 12px;
+  }
+}

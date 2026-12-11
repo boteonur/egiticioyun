@@ -11,8 +11,8 @@ function AnaSayfaContent() {
         alt="Eğitici Oyunlar Ana Sayfa" 
         className="w-48 sm:w-64 md:w-80 object-contain mb-12 drop-shadow-xl rounded-3xl" 
       />
-      {/* Container: Mobilde alt alta, bilgisayarda yan yana */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full max-w-5xl items-stretch">
+      {/* Container: Mobilde alt alta, tablette 2x2, geniş ekranda 4'lü yan yana */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 w-full max-w-6xl items-stretch">
         
         {/* Deme Oyunu Butonu ve Logosu */}
         <Link 
@@ -46,6 +46,18 @@ function AnaSayfaContent() {
           <img
             src="/kadim_dil_logo.svg"
             alt="Kadim Dil"
+            className="w-full h-40 md:h-48 object-contain drop-shadow-md"
+          />
+        </Link>
+
+        {/* Kütle Oyunu Kartı */}
+        <Link
+          to="/kutle"
+          className="bg-white p-8 md:p-10 rounded-[2.5rem] shadow-xl hover:scale-105 transition-transform flex flex-col items-center justify-center w-full"
+        >
+          <img
+            src="/kutle_logo.svg"
+            alt="Kütle Oyunu"
             className="w-full h-40 md:h-48 object-contain drop-shadow-md"
           />
         </Link>

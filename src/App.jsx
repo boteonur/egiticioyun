@@ -6,6 +6,7 @@ import AnaSayfa from './pages/AnaSayfa';
 import Deme from './pages/Deme';
 import Lockedchecker from './pages/Lockedchecker';
 import KadimDil from './pages/KadimDil';
+import Kutle from './pages/Kutle';
 import {
   startActivePresence,
   trackSiteVisit,
@@ -26,6 +27,7 @@ export default function App() {
           <Route path="/deme" element={<Deme />} />
           <Route path="/lockedchecker" element={<Lockedchecker />} />
           <Route path="/kadimdil" element={<KadimDil />} />
+          <Route path="/kutle" element={<Kutle />} />
         </Routes>
       </BrowserRouter>
       <Analytics />
