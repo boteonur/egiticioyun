@@ -1561,3 +1561,783 @@
     flex: 0 0 12px;
   }
 }
+
+/* --- FLOATING CORNER BUTTONS (LOCK & 2P QUICK CHAT) --- */
+.kutle-page .kt-corner-fab {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(8px);
+  color: #f8fafc;
+  font-size: 1rem;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  transition: transform 0.15s, opacity 0.2s, background 0.2s, border-color 0.2s;
+}
+
+.kutle-page .kt-corner-fab.lock {
+  position: fixed;
+  right: 14px;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  z-index: 25;
+  opacity: 0.72;
+}
+
+.kutle-page .kt-corner-fab.lock:hover {
+  opacity: 1;
+  background: rgba(30, 41, 59, 0.95);
+  border-color: #facc15;
+}
+
+/* --- MINIMAL 2-PLAYER QUICK CHAT & EMOJI CORNER --- */
+.kutle-page .kt-chat-corner {
+  position: fixed;
+  left: 14px;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  z-index: 26;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.kutle-page .kt-corner-fab.chat {
+  position: relative;
+}
+
+.kutle-page .kt-corner-fab.chat.open,
+.kutle-page .kt-corner-fab.chat:hover {
+  background: rgba(14, 116, 144, 0.88);
+  border-color: #38bdf8;
+}
+
+.kutle-page .kt-chat-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid #0f172a;
+}
+
+.kutle-page .kt-chat-toast {
+  max-width: min(76vw, 270px);
+  padding: 8px 12px;
+  border-radius: 16px 16px 16px 4px;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1.5px solid #38bdf8;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  animation: kt-card-in 0.24s cubic-bezier(0.25, 1.4, 0.5, 1);
+}
+
+.kutle-page .kt-chat-toast.opp {
+  border-color: #facc15;
+}
+
+.kutle-page .kt-chat-toast-author {
+  font-weight: 900;
+  color: #7dd3fc;
+  white-space: nowrap;
+}
+
+.kutle-page .kt-chat-toast.opp .kt-chat-toast-author {
+  color: #fde047;
+}
+
+.kutle-page .kt-chat-toast-body {
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.kutle-page .kt-chat-toast-body.emoji {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.kutle-page .kt-chat-drawer {
+  width: min(86vw, 276px);
+  padding: 11px;
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1.5px solid rgba(56, 189, 248, 0.45);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(12px);
+  animation: kt-card-in 0.22s cubic-bezier(0.25, 1.35, 0.5, 1);
+}
+
+.kutle-page .kt-chat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #7dd3fc;
+}
+
+.kutle-page .kt-chat-head button {
+  border: 0;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  font-size: 0.9rem;
+  padding: 2px 5px;
+}
+
+.kutle-page .kt-chat-log {
+  max-height: 92px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(2, 6, 23, 0.55);
+  font-size: 0.76rem;
+}
+
+.kutle-page .kt-chat-line strong {
+  color: #7dd3fc;
+}
+
+.kutle-page .kt-chat-line.opp strong {
+  color: #fde047;
+}
+
+.kutle-page .kt-emoji-strip {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 3px;
+  margin-bottom: 8px;
+}
+
+.kutle-page .kt-emoji-strip button {
+  padding: 5px 0;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: transform 0.1s, background 0.15s;
+}
+
+.kutle-page .kt-emoji-strip button:hover:not(:disabled) {
+  background: rgba(56, 189, 248, 0.2);
+  transform: scale(1.12);
+}
+
+.kutle-page .kt-preset-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+}
+
+.kutle-page .kt-preset-list button {
+  padding: 6px 7px;
+  border-radius: 9px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e2e8f0;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.kutle-page .kt-preset-list button:hover:not(:disabled) {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: #38bdf8;
+}
+
+.kutle-page .kt-preset-list button:disabled,
+.kutle-page .kt-emoji-strip button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* --- ADMIN PANEL & AI JSON BULK IMPORTER --- */
+.kutle-page .kt-adm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  background: rgba(6, 10, 22, 0.84);
+  backdrop-filter: blur(8px);
+}
+
+.kutle-page .kt-adm-card {
+  position: relative;
+  width: min(96vw, 860px);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  padding: 22px;
+  border-radius: 24px;
+  background: linear-gradient(165deg, #1e293b, #0f172a 75%);
+  border: 2px solid rgba(250, 204, 21, 0.55);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+}
+
+.kutle-page .kt-adm-login {
+  width: min(92vw, 410px);
+  text-align: center;
+}
+
+.kutle-page .kt-adm-card h2 {
+  margin: 0 0 4px;
+  font-size: 1.4rem;
+  color: #fef08a;
+}
+
+.kutle-page .kt-adm-sub {
+  margin: 0 0 14px;
+  font-size: 0.85rem;
+  color: #cbd5e1;
+  line-height: 1.4;
+}
+
+.kutle-page .kt-adm-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.kutle-page .kt-adm-close.inline {
+  position: static;
+}
+
+.kutle-page .kt-adm-field {
+  display: block;
+  text-align: left;
+  margin-bottom: 10px;
+}
+
+.kutle-page .kt-adm-field span {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #94a3b8;
+  margin-bottom: 4px;
+}
+
+.kutle-page .kt-adm-card input[type="text"],
+.kutle-page .kt-adm-card input[type="email"],
+.kutle-page .kt-adm-card input[type="password"],
+.kutle-page .kt-adm-card input[type="search"],
+.kutle-page .kt-adm-card select,
+.kutle-page .kt-adm-card textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  background: rgba(9, 13, 24, 0.75);
+  color: #f8fafc;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.kutle-page .kt-adm-login-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.kutle-page .kt-adm-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.kutle-page .kt-adm-user {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #4ade80;
+}
+
+.kutle-page .kt-adm-head-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.kutle-page .kt-sec-btn.active-tab {
+  background: #facc15;
+  color: #1e1b18;
+  border-color: #fef08a;
+}
+
+.kutle-page .kt-sec-btn.sm,
+.kutle-page .kt-danger-btn.sm {
+  padding: 5px 10px;
+  font-size: 0.76rem;
+  border-radius: 9px;
+}
+
+.kutle-page .kt-danger-btn {
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(239, 68, 68, 0.55);
+  background: rgba(239, 68, 68, 0.2);
+  color: #fecaca;
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.kutle-page .kt-adm-alert {
+  margin-bottom: 10px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  font-size: 0.83rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.kutle-page .kt-adm-alert.error {
+  background: rgba(239, 68, 68, 0.2);
+  border: 1px solid rgba(239, 68, 68, 0.55);
+  color: #fecaca;
+}
+
+.kutle-page .kt-adm-alert.success {
+  background: rgba(34, 197, 94, 0.2);
+  border: 1px solid rgba(34, 197, 94, 0.55);
+  color: #bbf7d0;
+}
+
+.kutle-page .kt-adm-alert.info {
+  background: rgba(56, 189, 248, 0.2);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  color: #bae6fd;
+}
+
+/* 5 Mass Category Tabs */
+.kutle-page .kt-mass-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.kutle-page .kt-mass-tab {
+  flex: 1 1 115px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 10px;
+  border-radius: 13px;
+  border: 1.5px solid rgba(148, 163, 184, 0.22);
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.kutle-page .kt-mass-tab.sel {
+  border-color: #facc15;
+  background: rgba(250, 204, 21, 0.16);
+  color: #fff;
+}
+
+.kutle-page .kt-mass-cnt {
+  font-style: normal;
+  font-size: 0.72rem;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.32);
+}
+
+.kutle-page .kt-adm-toolbar {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.kutle-page .kt-chk-all {
+  display: grid;
+  place-items: center;
+  padding: 0 4px;
+}
+
+.kutle-page .kt-add-q-btn {
+  padding: 9px 14px;
+  border-radius: 11px;
+  border: 0;
+  background: #facc15;
+  color: #1e1b18;
+  font: inherit;
+  font-weight: 900;
+  font-size: 0.85rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.kutle-page .kt-bulk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  font-size: 0.82rem;
+}
+
+.kutle-page .kt-bulk-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.kutle-page .kt-bulk-actions select {
+  width: auto;
+  padding: 6px 10px;
+  font-size: 0.8rem;
+}
+
+.kutle-page .kt-adm-list {
+  flex: 1;
+  min-height: 200px;
+  max-height: 46vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-right: 4px;
+}
+
+.kutle-page .kt-adm-q-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.kutle-page .kt-adm-q-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.kutle-page .kt-adm-q-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 3px;
+}
+
+.kutle-page .kt-qtype-pill {
+  font-size: 0.68rem;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.kutle-page .kt-qtype-pill.t-mcq {
+  background: rgba(56, 189, 248, 0.2);
+  color: #7dd3fc;
+}
+
+.kutle-page .kt-qtype-pill.t-tf {
+  background: rgba(168, 85, 247, 0.22);
+  color: #d8b4fe;
+}
+
+.kutle-page .kt-qtype-pill.t-text {
+  background: rgba(245, 158, 11, 0.22);
+  color: #fde047;
+}
+
+.kutle-page .kt-adm-ans {
+  font-size: 0.78rem;
+  color: #86efac;
+}
+
+.kutle-page .kt-adm-q-txt {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #f8fafc;
+  line-height: 1.32;
+}
+
+.kutle-page .kt-adm-q-opts {
+  margin-top: 3px;
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
+.kutle-page .kt-adm-q-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.kutle-page .kt-adm-q-controls select {
+  width: auto;
+  padding: 5px 8px;
+  font-size: 0.76rem;
+}
+
+.kutle-page .kt-adm-empty {
+  text-align: center;
+  padding: 30px 12px;
+  color: #94a3b8;
+  font-weight: 800;
+}
+
+.kutle-page .kt-adm-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+  font-size: 0.78rem;
+  color: #94a3b8;
+  font-weight: 800;
+}
+
+.kutle-page .kt-reset-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Add / Edit Question Form */
+.kutle-page .kt-adm-form {
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.kutle-page .kt-adm-form-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.kutle-page .kt-adm-form-top h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.kutle-page .kt-adm-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.kutle-page .kt-adm-opts-box {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+.kutle-page .kt-adm-opts-box > span {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #94a3b8;
+}
+
+.kutle-page .kt-adm-opt-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kutle-page .kt-opt-tag {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: rgba(56, 189, 248, 0.2);
+  color: #7dd3fc;
+  display: grid;
+  place-items: center;
+  font-size: 0.76rem;
+  font-weight: 900;
+  flex: none;
+}
+
+.kutle-page .kt-adm-form-btns {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* Bulk JSON Import View */
+.kutle-page .kt-adm-import-body {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-right: 4px;
+}
+
+.kutle-page .kt-import-box {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.kutle-page .kt-import-col {
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kutle-page .kt-import-col h3 {
+  margin: 0;
+  font-size: 0.96rem;
+  color: #fde047;
+}
+
+.kutle-page .kt-import-col p {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #cbd5e1;
+  line-height: 1.4;
+}
+
+.kutle-page .kt-file-drop {
+  margin-top: auto;
+  padding: 18px 12px;
+  border-radius: 14px;
+  border: 2px dashed rgba(56, 189, 248, 0.55);
+  background: rgba(56, 189, 248, 0.08);
+  text-align: center;
+  font-weight: 900;
+  font-size: 0.88rem;
+  color: #7dd3fc;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.kutle-page .kt-file-drop:hover {
+  background: rgba(56, 189, 248, 0.16);
+}
+
+.kutle-page .kt-file-drop input {
+  display: none;
+}
+
+.kutle-page .kt-sample-section {
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(2, 6, 23, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.kutle-page .kt-sample-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.kutle-page .kt-sample-head h4 {
+  margin: 0 0 2px;
+  font-size: 0.9rem;
+  color: #f8fafc;
+}
+
+.kutle-page .kt-sample-head small {
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
+.kutle-page .kt-sample-btns {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.kutle-page .kt-code-pre {
+  margin: 0;
+  padding: 12px;
+  max-height: 210px;
+  overflow: auto;
+  border-radius: 12px;
+  background: #090d16;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  color: #a5f3fc;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  user-select: all;
+}
+
+@media (max-width: 680px) {
+  .kutle-page .kt-adm-toolbar {
+    grid-template-columns: auto 1fr;
+  }
+  .kutle-page .kt-adm-q-row {
+    flex-wrap: wrap;
+  }
+  .kutle-page .kt-import-box,
+  .kutle-page .kt-adm-form-row {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { signInAnonymously } from 'firebase/auth';
+import { onAuthStateChanged, signInAnonymously } from 'firebase/auth';
 import {
+  collection,
   doc,
   getDoc,
   onSnapshot,
@@ -9,15 +10,19 @@ import {
   updateDoc,
 } from 'firebase/firestore';
 import { auth, db, appId } from '../config/firebase.js';
+import { ADMIN_EMAILS } from '../utils/gameUtils.js';
 import {
   CHOICE_TIME_LIMIT,
   QUESTION_TIME_LIMIT,
   SINGLE_PLAYER_TARGET,
+  VALID_MASSES,
 } from '../data/kutleQuestions.js';
 import {
   buildRoundDeck,
   checkKutleAnswer,
+  createKutleQuestionId,
   generateKutleRoomCode,
+  getDefaultKutleCatalog,
   getSavedPlayerName,
   getTabPlayerId,
   resolveTwoPlayerDestination,
@@ -32,7 +37,36 @@ import YonSecici from '../components/kutle/YonSecici.jsx';
 import YuvarlananTop from '../components/kutle/YuvarlananTop.jsx';
 import KutleLobi from '../components/kutle/KutleLobi.jsx';
 import KutleSonucModal from '../components/kutle/KutleSonucModal.jsx';
+import KutleYoneticiModal from '../components/kutle/KutleYoneticiModal.jsx';
+import KutleHizliSohbet from '../components/kutle/KutleHizliSohbet.jsx';
 import './Kutle.css';
+
+const KUTLE_ADMIN_EMAILS = ADMIN_EMAILS.map((e) => e.toLowerCase());
+const LOCAL_KUTLE_CATALOG_KEY = 'kutle_catalog_v1';
+
+function readLocalCatalog() {
+  try {
+    const raw = localStorage.getItem(LOCAL_KUTLE_CATALOG_KEY);
+    if (!raw) return getDefaultKutleCatalog();
+    const parsed = JSON.parse(raw);
+    const defaults = getDefaultKutleCatalog();
+    const merged = {};
+    VALID_MASSES.forEach((m) => {
+      merged[m] = Array.isArray(parsed?.[m]) ? parsed[m] : defaults[m];
+    });
+    return merged;
+  } catch {
+    return getDefaultKutleCatalog();
+  }
+}
+
+function writeLocalCatalog(cat) {
+  try {
+    localStorage.setItem(LOCAL_KUTLE_CATALOG_KEY, JSON.stringify(cat));
+  } catch {
+    // Ignore quota errors
+  }
+}
 
 async function ensureFirebaseAuth() {
   if (!auth) return;
@@ -67,6 +101,17 @@ export default function Kutle() {
   const [lobbyError, setLobbyError] = useState('');
   const [lobbyLoading, setLobbyLoading] = useState(false);
 
+  // --- ADMIN & QUESTION CATALOG STATE ---
+  const [catalog, setCatalog] = useState(() => readLocalCatalog());
+  const catalogRef = useRef(catalog);
+  useEffect(() => {
+    catalogRef.current = catalog;
+  }, [catalog]);
+
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [adminUserEmail, setAdminUserEmail] = useState('');
+  const [adminOpen, setAdminOpen] = useState(false);
+
   // --- SINGLE PLAYER STATE ---
   const [spRound, setSpRound] = useState(1);
   const [spDeck, setSpDeck] = useState([]);
@@ -96,6 +141,64 @@ export default function Kutle() {
     };
   }, []);
 
+  // Firebase Auth & Firestore Question Catalog listener
+  useEffect(() => {
+    let unsubAuth = () => {};
+    let unsubCats = () => {};
+
+    try {
+      if (auth) {
+        unsubAuth = onAuthStateChanged(auth, (user) => {
+          const email = user?.email?.toLowerCase() || '';
+          const allowed = Boolean(email && KUTLE_ADMIN_EMAILS.includes(email));
+          setIsAdmin(allowed);
+          setAdminUserEmail(allowed ? email : '');
+        });
+      }
+    } catch {
+      // Auth unavailable
+    }
+
+    try {
+      if (db) {
+        const catsRef = collection(
+          db,
+          'artifacts',
+          appId,
+          'public',
+          'data',
+          'kutle_categories'
+        );
+        unsubCats = onSnapshot(
+          catsRef,
+          (snapshot) => {
+            if (snapshot.empty) return;
+            setCatalog((prev) => {
+              const next = { ...prev };
+              snapshot.forEach((docSnap) => {
+                const m = Number(docSnap.id);
+                const data = docSnap.data();
+                if (VALID_MASSES.includes(m) && Array.isArray(data?.items)) {
+                  next[m] = data.items;
+                }
+              });
+              writeLocalCatalog(next);
+              return next;
+            });
+          },
+          () => {}
+        );
+      }
+    } catch {
+      // Firestore unavailable
+    }
+
+    return () => {
+      unsubAuth();
+      unsubCats();
+    };
+  }, []);
+
   const handleNameChange = (val) => {
     setPlayerName(val);
     savePlayerName(val.trim());
@@ -106,7 +209,7 @@ export default function Kutle() {
   // =========================================================================
   const startSinglePlayer = useCallback(
     (nextRoundNum = 1) => {
-      const deck = buildRoundDeck();
+      const deck = buildRoundDeck(catalogRef.current);
       setMode('single');
       setSpRound(nextRoundNum);
       setSpDeck(deck);
@@ -264,7 +367,7 @@ export default function Kutle() {
           p1: { id: myTabId, name: cleanName },
           p2: null,
         },
-        deck: buildRoundDeck(),
+        deck: buildRoundDeck(catalogRef.current),
         ballIdx: 0,
         phase: 'opening',
         phaseStartedAt: Date.now(),
@@ -273,6 +376,7 @@ export default function Kutle() {
         rollResult: null,
         p1Balls: [],
         p2Balls: [],
+        chatMessages: [],
         updatedAt: Date.now(),
       };
       await setDoc(roomRef, roomDoc);
@@ -610,7 +714,7 @@ export default function Kutle() {
     );
     await updateDoc(roomRef, {
       status: 'playing',
-      deck: buildRoundDeck(),
+      deck: buildRoundDeck(catalogRef.current),
       ballIdx: 0,
       phase: 'opening',
       phaseStartedAt: Date.now(),
@@ -679,7 +783,7 @@ export default function Kutle() {
     );
     await updateDoc(roomRef, {
       status: 'playing',
-      deck: buildRoundDeck(),
+      deck: buildRoundDeck(catalogRef.current),
       ballIdx: 0,
       phase: 'opening',
       phaseStartedAt: Date.now(),
@@ -691,6 +795,170 @@ export default function Kutle() {
       updatedAt: Date.now(),
     }).catch(() => {});
   };
+
+  const handleSendQuickMessage = async (text, isEmoji = false) => {
+    if (!db || !roomCode || !room) return;
+    const senderName =
+      room.players?.[myRole]?.name ||
+      (myRole === 'p1' ? '1. Oyuncu' : '2. Oyuncu');
+    const newMsg = {
+      id: `m-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
+      senderRole: myRole,
+      senderName,
+      text,
+      isEmoji,
+      ts: Date.now(),
+    };
+    const nextChat = [...(room.chatMessages || []).slice(-11), newMsg];
+    playKutleSfx('default', mutedRef.current);
+
+    const roomRef = doc(
+      db,
+      'artifacts',
+      appId,
+      'public',
+      'data',
+      'kutle_rooms',
+      roomCode
+    );
+    await updateDoc(roomRef, {
+      chatMessages: nextChat,
+      updatedAt: Date.now(),
+    }).catch(() => {});
+  };
+
+  // =========================================================================
+  // 3. ADMIN QUESTION DATABASE CRUD & BULK IMPORT
+  // =========================================================================
+  const persistCatalogMasses = useCallback(async (nextCatalog, touchedMasses) => {
+    setCatalog(nextCatalog);
+    catalogRef.current = nextCatalog;
+    writeLocalCatalog(nextCatalog);
+
+    let cloudOk = false;
+    if (db) {
+      try {
+        await Promise.all(
+          touchedMasses.map((m) =>
+            setDoc(
+              doc(
+                db,
+                'artifacts',
+                appId,
+                'public',
+                'data',
+                'kutle_categories',
+                String(m)
+              ),
+              { items: nextCatalog[m] || [], updatedAt: Date.now() }
+            )
+          )
+        );
+        cloudOk = true;
+      } catch {
+        cloudOk = false;
+      }
+    }
+    return { ok: true, cloud: cloudOk };
+  }, []);
+
+  const handleAdminSaveQuestion = useCallback(
+    async ({ id, fromMass, toMass, type, q, options, answer }) => {
+      const cur = catalogRef.current;
+      const itemId = id || createKutleQuestionId(toMass);
+      const questionObj = {
+        id: itemId,
+        mass: toMass,
+        type,
+        q,
+        options: type === 'mcq' ? options : null,
+        answer,
+      };
+
+      const nextCatalog = { ...cur };
+      const touched = new Set([toMass]);
+
+      if (id && fromMass !== toMass) {
+        nextCatalog[fromMass] = (cur[fromMass] || []).filter(
+          (x) => x.id !== id
+        );
+        nextCatalog[toMass] = [...(cur[toMass] || []), questionObj];
+        touched.add(fromMass);
+      } else {
+        const list = cur[toMass] || [];
+        const exists = list.some((x) => x.id === itemId);
+        nextCatalog[toMass] = exists
+          ? list.map((x) => (x.id === itemId ? questionObj : x))
+          : [...list, questionObj];
+      }
+
+      return persistCatalogMasses(nextCatalog, Array.from(touched));
+    },
+    [persistCatalogMasses]
+  );
+
+  const handleAdminDeleteQuestions = useCallback(
+    async (mass, idsToDelete) => {
+      const idSet = new Set(idsToDelete);
+      const cur = catalogRef.current;
+      const nextCatalog = {
+        ...cur,
+        [mass]: (cur[mass] || []).filter((x) => !idSet.has(x.id)),
+      };
+      return persistCatalogMasses(nextCatalog, [mass]);
+    },
+    [persistCatalogMasses]
+  );
+
+  const handleAdminMoveQuestions = useCallback(
+    async (idsToMove, fromMass, toMass) => {
+      if (fromMass === toMass) return { ok: true };
+      const idSet = new Set(idsToMove);
+      const cur = catalogRef.current;
+      const moving = (cur[fromMass] || [])
+        .filter((x) => idSet.has(x.id))
+        .map((x) => ({ ...x, mass: toMass }));
+      const remaining = (cur[fromMass] || []).filter((x) => !idSet.has(x.id));
+
+      const nextCatalog = {
+        ...cur,
+        [fromMass]: remaining,
+        [toMass]: [...(cur[toMass] || []), ...moving],
+      };
+      return persistCatalogMasses(nextCatalog, [fromMass, toMass]);
+    },
+    [persistCatalogMasses]
+  );
+
+  const handleAdminBulkImport = useCallback(
+    async (importedList) => {
+      const cur = catalogRef.current;
+      const nextCatalog = { ...cur };
+      const touched = new Set();
+
+      importedList.forEach((item) => {
+        const m = item.mass;
+        if (!VALID_MASSES.includes(m)) return;
+        nextCatalog[m] = [...(nextCatalog[m] || []), item];
+        touched.add(m);
+      });
+
+      return persistCatalogMasses(nextCatalog, Array.from(touched));
+    },
+    [persistCatalogMasses]
+  );
+
+  const handleAdminResetMass = useCallback(
+    async (mass) => {
+      const defaults = getDefaultKutleCatalog();
+      const nextCatalog = {
+        ...catalogRef.current,
+        [mass]: defaults[mass] || [],
+      };
+      return persistCatalogMasses(nextCatalog, [mass]);
+    },
+    [persistCatalogMasses]
+  );
 
   const handleLeaveToLobby = () => {
     setMode('lobby');
@@ -897,6 +1165,40 @@ export default function Kutle() {
           />
         </main>
       )}
+
+      {/* Sol Alt Köşe: 2 Oyunculu Minimal Hazır İleti & Emoji Penceresi */}
+      {Boolean(roomCode && room) && (
+        <KutleHizliSohbet
+          messages={room?.chatMessages || []}
+          myRole={myRole}
+          onSendMessage={handleSendQuickMessage}
+        />
+      )}
+
+      {/* Sağ Alt Köşe: Yönetici Kilit Simgesi */}
+      <button
+        type="button"
+        className="kt-corner-fab lock"
+        aria-label="Yönetici Paneli"
+        title={isAdmin ? 'Yönetici Paneli' : 'Yönetici Girişi'}
+        onClick={() => setAdminOpen(true)}
+      >
+        {isAdmin ? '🔓' : '🔒'}
+      </button>
+
+      <KutleYoneticiModal
+        isOpen={adminOpen}
+        isAdmin={isAdmin}
+        adminUserEmail={adminUserEmail}
+        adminEmails={KUTLE_ADMIN_EMAILS}
+        catalog={catalog}
+        onClose={() => setAdminOpen(false)}
+        onSaveQuestion={handleAdminSaveQuestion}
+        onDeleteQuestions={handleAdminDeleteQuestions}
+        onMoveQuestions={handleAdminMoveQuestions}
+        onBulkImportQuestions={handleAdminBulkImport}
+        onResetMassCategory={handleAdminResetMass}
+      />
     </div>
   );
 }

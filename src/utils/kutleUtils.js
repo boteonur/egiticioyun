@@ -2,6 +2,7 @@ import {
   BALL_SEQUENCE,
   KUTLE_QUESTION_BANK,
   PAN_CAPACITY,
+  VALID_MASSES,
 } from '../data/kutleQuestions';
 import { damerauLevenshtein, foldTurkish } from './kadimDilUtils';
 
@@ -46,6 +47,114 @@ export function generateKutleRoomCode() {
   return code;
 }
 
+export function createKutleQuestionId(mass = 3) {
+  return `kq-${mass}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+}
+
+/**
+ * Varsayılan soruları kütle kategorilerine ('3', '4', '6', '8', '10') göre gruplar.
+ */
+export function getDefaultKutleCatalog() {
+  const catalog = { 3: [], 4: [], 6: [], 8: [], 10: [] };
+  KUTLE_QUESTION_BANK.forEach((item) => {
+    const m = VALID_MASSES.includes(Number(item.mass)) ? Number(item.mass) : 3;
+    catalog[m].push({
+      id: item.id,
+      mass: m,
+      type: item.type,
+      q: item.q,
+      options: Array.isArray(item.options) ? [...item.options] : null,
+      answer: item.answer,
+    });
+  });
+  return catalog;
+}
+
+/**
+ * Yapay zeka ile üretilen tekil bir JSON soru nesnesini doğrular ve temizler.
+ * Hatalıysa null döner.
+ */
+export function sanitizeImportedQuestion(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+
+  const numMass = Number(raw.mass);
+  const mass = VALID_MASSES.includes(numMass) ? numMass : null;
+  if (!mass) return null;
+
+  const rawType = String(raw.type || '').trim().toLowerCase();
+  const type = ['mcq', 'tf', 'text'].includes(rawType) ? rawType : null;
+  if (!type) return null;
+
+  const q = String(raw.q || raw.question || '').trim();
+  if (!q) return null;
+
+  if (type === 'mcq') {
+    if (!Array.isArray(raw.options) || raw.options.length < 2) return null;
+    const options = raw.options
+      .map((o) => String(o ?? '').trim())
+      .filter(Boolean)
+      .slice(0, 4);
+    if (options.length < 2) return null;
+    while (options.length < 4) {
+      options.push(`Seçenek ${options.length + 1}`);
+    }
+    const rawAns = String(raw.answer ?? '').trim();
+    if (!rawAns) return null;
+    // Cevap şıklardan biriyle eşleşiyorsa şıkkın tam metnini kullan
+    const matchedOpt =
+      options.find((o) => foldTurkish(o) === foldTurkish(rawAns)) || options[0];
+    return {
+      id: createKutleQuestionId(mass),
+      mass,
+      type: 'mcq',
+      q,
+      options,
+      answer: rawAns && options.includes(rawAns) ? rawAns : matchedOpt,
+    };
+  }
+
+  if (type === 'tf') {
+    const ansNorm = foldTurkish(String(raw.answer ?? ''));
+    let tfAns = null;
+    if (
+      raw.answer === true ||
+      ansNorm === 'dogru' ||
+      ansNorm === 'd' ||
+      ansNorm === 'true'
+    ) {
+      tfAns = 'DOĞRU';
+    } else if (
+      raw.answer === false ||
+      ansNorm === 'yanlis' ||
+      ansNorm === 'y' ||
+      ansNorm === 'false'
+    ) {
+      tfAns = 'YANLIŞ';
+    }
+    if (!tfAns) return null;
+    return {
+      id: createKutleQuestionId(mass),
+      mass,
+      type: 'tf',
+      q,
+      options: null,
+      answer: tfAns,
+    };
+  }
+
+  // type === 'text'
+  const answer = String(raw.answer ?? '').trim();
+  if (!answer) return null;
+  return {
+    id: createKutleQuestionId(mass),
+    mass,
+    type: 'text',
+    q,
+    options: null,
+    answer,
+  };
+}
+
 function shuffleArray(arr) {
   const copy = [...arr];
   for (let i = copy.length - 1; i > 0; i -= 1) {
@@ -56,23 +165,32 @@ function shuffleArray(arr) {
 }
 
 /**
- * 15 topun her biri için zorluk kademesine (tier 1, 2, 3) uygun 15 soruluk deste üretir.
+ * 15 topun her biri için kendi kütle kategorisinden (3, 4, 6, 8, 10) soru seçerek deste üretir.
  */
-export function buildRoundDeck() {
-  const pools = {
-    1: shuffleArray(KUTLE_QUESTION_BANK.filter((q) => q.tier === 1)),
-    2: shuffleArray(KUTLE_QUESTION_BANK.filter((q) => q.tier === 2)),
-    3: shuffleArray(KUTLE_QUESTION_BANK.filter((q) => q.tier === 3)),
-  };
-  const cursors = { 1: 0, 2: 0, 3: 0 };
+export function buildRoundDeck(catalog = null) {
+  const source = catalog || getDefaultKutleCatalog();
+  const defaults = getDefaultKutleCatalog();
+
+  const pools = {};
+  const cursors = {};
+  VALID_MASSES.forEach((m) => {
+    const catList =
+      Array.isArray(source[m]) && source[m].length > 0
+        ? source[m]
+        : defaults[m] || [];
+    pools[m] = shuffleArray(catList);
+    cursors[m] = 0;
+  });
 
   return BALL_SEQUENCE.map((ball) => {
-    const list = pools[ball.tier];
-    const picked = list[cursors[ball.tier] % list.length];
-    cursors[ball.tier] += 1;
+    const list = pools[ball.mass];
+    const picked = list[cursors[ball.mass] % list.length];
+    cursors[ball.mass] += 1;
     return {
       ...picked,
-      options: picked.options ? shuffleArray(picked.options) : null,
+      options: Array.isArray(picked.options)
+        ? shuffleArray(picked.options)
+        : null,
       ballIndex: ball.index,
       metal: ball.metal,
       mass: ball.mass,
@@ -81,7 +199,7 @@ export function buildRoundDeck() {
 }
 
 /**
- * Öğrencinin verdiği cevabı kontrol eder (tek kelimelik sorularda 1 harf yazım toleranslı).
+ * Öğrencinin verdiği cevabı kontrol eder (tek kelimelik sorularda yazım toleranslı).
  */
 export function checkKutleAnswer(question, rawAnswer) {
   if (!question || rawAnswer == null) return false;
@@ -91,7 +209,8 @@ export function checkKutleAnswer(question, rawAnswer) {
   if (userFolded === targetFolded) return true;
 
   if (question.type === 'text') {
-    const allowed = targetFolded.length >= 8 ? 2 : targetFolded.length >= 4 ? 1 : 0;
+    const allowed =
+      targetFolded.length >= 8 ? 2 : targetFolded.length >= 4 ? 1 : 0;
     if (allowed > 0 && damerauLevenshtein(userFolded, targetFolded) <= allowed) {
       return true;
     }
@@ -108,21 +227,12 @@ export function sumPanMass(balls = []) {
 
 /**
  * 2 oyunculu modda doğru cevap ve yön seçimlerine göre topun gideceği hedefi belirler.
- * Dönüş: { destination: 'p1' | 'p2' | 'out', reason: string }
- *
- * Kurallar:
- * - İkisi de bilemezse -> 'out'
- * - Sadece biri bilirse -> bilen oyuncunun seçtiği kefe ('p1' veya 'p2'; doluysa 'out')
- * - İkisi de bilirse:
- *   - İkisi de kendi kefesini istediyse (p1->'p1', p2->'p2') -> 'out' (ortadan geçer gider)
- *   - İkisi de rakip kefeyi istediyse (p1->'p2', p2->'p1') -> 'out' (dışarı gider)
- *   - İkisi de AYNI kefeyi seçtiyse (p1===p2) -> o kefeye gider (yer varsa; doluysa 'out')
  */
 export function resolveTwoPlayerDestination({
   p1Correct,
   p2Correct,
-  p1Choice, // 'p1' | 'p2'
-  p2Choice, // 'p1' | 'p2'
+  p1Choice,
+  p2Choice,
   p1PanCount,
   p2PanCount,
   p1Name = '1. Oyuncu',
@@ -173,7 +283,6 @@ export function resolveTwoPlayerDestination({
     };
   }
 
-  // Her iki oyuncu da doğru bildi!
   if (!p1Choice || !p2Choice) {
     return {
       destination: 'out',
@@ -195,7 +304,6 @@ export function resolveTwoPlayerDestination({
     };
   }
 
-  // İkisi de aynı kefede uzlaştı (p1Choice === p2Choice)
   const agreedTarget = p1Choice;
   const targetFull =
     agreedTarget === 'p1'
