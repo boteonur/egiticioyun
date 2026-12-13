@@ -30,6 +30,7 @@ import {
   sumPanMass,
 } from '../utils/kutleUtils.js';
 import { playKutleSfx } from '../utils/kutleSound.js';
+import { markQuestionsSeen } from '../utils/questionHistory.js';
 import TopPiramidi from '../components/kutle/TopPiramidi.jsx';
 import DijitalBaskul from '../components/kutle/DijitalBaskul.jsx';
 import SoruSahnesi from '../components/kutle/SoruSahnesi.jsx';
@@ -995,6 +996,33 @@ export default function Kutle() {
     : false;
 
   const activeRoll = isSingle ? spRoll : room?.rollResult || null;
+
+  // Ekrana gerçekten açılan soruları kalıcı soru geçmişine kaydet
+  useEffect(() => {
+    if (mode !== 'single' && mode !== 'multi') return;
+    if (mode === 'multi' && room?.status !== 'playing') return;
+    if (activePhase !== 'opening' && activePhase !== 'question') return;
+    if (!activeQuestion?.id || !activeQuestion?.mass) return;
+
+    const m = activeQuestion.mass;
+    const poolIds = (catalogRef.current?.[m] || []).map((q) => q.id);
+    const currentDeck = mode === 'single' ? spDeck : room?.deck || [];
+    const keepIds = currentDeck
+      .slice(0, activeBallIdx)
+      .filter((q) => q?.mass === m && q?.id)
+      .map((q) => q.id);
+
+    markQuestionsSeen(`kutle:${m}`, activeQuestion.id, { poolIds, keepIds });
+  }, [
+    activeBallIdx,
+    activePhase,
+    activeQuestion?.id,
+    activeQuestion?.mass,
+    mode,
+    room?.deck,
+    room?.status,
+    spDeck,
+  ]);
 
   return (
     <div className="kutle-page">

@@ -408,7 +408,8 @@ export default function HarfHalkasi({
           <>
             <div className="em">{ICON[cat]}</div>
             <small>
-              {CATS[cat]} • Oyun {roundIndex + 1}
+              {CATS[cat]} •{' '}
+              {roundIndex >= 0 ? `Oyun ${roundIndex + 1}` : 'Akıllı Karma'}
               <br />
               {items.length} harf
             </small>

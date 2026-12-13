@@ -13,6 +13,7 @@ import { ADMIN_EMAILS } from '../utils/gameUtils.js';
 import { TC, TL } from '../data/kadimDilData.js';
 import {
   buildAllRings,
+  buildSmartFreshRing,
   createQuestionId,
   foldTurkish,
   getDefaultCatalog,
@@ -22,6 +23,7 @@ import {
   toTurkishTitleCase,
 } from '../utils/kadimDilUtils.js';
 import { playSfx } from '../utils/kadimDilSound.js';
+import { markQuestionsSeen } from '../utils/questionHistory.js';
 import HarfHalkasi from '../components/kadimDil/HarfHalkasi.jsx';
 import CevapAlani from '../components/kadimDil/CevapAlani.jsx';
 import KategoriSecici from '../components/kadimDil/KategoriSecici.jsx';
@@ -75,7 +77,8 @@ function writeLocalJson(key, data) {
 
 export default function KadimDil() {
   const [cat, setCat] = useState('atasozu');
-  const [roundIndex, setRoundIndex] = useState(0);
+  const [roundIndex, setRoundIndex] = useState(-1);
+  const [smartSeed, setSmartSeed] = useState(0);
 
   const [catalog, setCatalog] = useState(() =>
     readLocalJson(LOCAL_CATALOG_KEY, getDefaultCatalog())
@@ -88,9 +91,19 @@ export default function KadimDil() {
     () => buildAllRings(catalog, imageMap),
     [catalog, imageMap]
   );
-  const catRounds = rings[cat] || [];
-  const safeRoundIndex = Math.min(roundIndex, Math.max(0, catRounds.length - 1));
-  const items = catRounds[safeRoundIndex] || [];
+  const smartItems = useMemo(
+    () => buildSmartFreshRing(cat, catalog, imageMap, smartSeed),
+    [cat, catalog, imageMap, smartSeed]
+  );
+  const catRounds = useMemo(() => rings[cat] || [], [cat, rings]);
+  const safeRoundIndex =
+    roundIndex < 0
+      ? -1
+      : Math.min(roundIndex, Math.max(0, catRounds.length - 1));
+  const items = useMemo(
+    () => (safeRoundIndex < 0 ? smartItems : catRounds[safeRoundIndex] || []),
+    [catRounds, safeRoundIndex, smartItems]
+  );
 
   const [game, setGame] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -151,6 +164,9 @@ export default function KadimDil() {
   const submitRef = useRef(null);
   const finishRef = useRef(null);
   const hintRef = useRef(null);
+  const catRef = useRef(cat);
+  const catalogRef = useRef(catalog);
+  const seenInRunRef = useRef(new Set());
 
   useEffect(() => {
     gameRef.current = game;
@@ -159,7 +175,9 @@ export default function KadimDil() {
     micOnRef.current = micOn;
     answerRef.current = answerValue;
     hintsRef.current = hintsByQuestion;
-  }, [game, busy, muted, micOn, answerValue, hintsByQuestion]);
+    catRef.current = cat;
+    catalogRef.current = catalog;
+  }, [game, busy, muted, micOn, answerValue, hintsByQuestion, cat, catalog]);
 
   const sfx = useCallback((name) => {
     playSfx(name, mutedRef.current);
@@ -238,6 +256,7 @@ export default function KadimDil() {
     setHintsByQuestion({});
     hintsRef.current = {};
     hasStartedAnswerRef.current = false;
+    seenInRunRef.current = new Set();
   }, [stopQuestionCountdown, stopSpeech]);
 
   const goHome = useCallback(
@@ -245,6 +264,8 @@ export default function KadimDil() {
       stopAll();
       if (!keepSheet) {
         setSheetOpen(false);
+        setRoundIndex(-1);
+        setSmartSeed((s) => s + 1);
       }
       setRingAnimKey((k) => k + 1);
     },
@@ -479,6 +500,24 @@ export default function KadimDil() {
         return;
       }
 
+      const shownItem = targetGame.items[nextIdx];
+      if (
+        shownItem?.id &&
+        shownItem?.h &&
+        !seenInRunRef.current.has(shownItem.id)
+      ) {
+        seenInRunRef.current.add(shownItem.id);
+        const activeCat = catRef.current;
+        const poolIds = (catalogRef.current?.[activeCat] || [])
+          .filter((it) => it?.h === shownItem.h && it?.id)
+          .map((it) => it.id);
+        markQuestionsSeen(
+          `kadimdil:${activeCat}:${shownItem.h}`,
+          shownItem.id,
+          { poolIds }
+        );
+      }
+
       const updated = { ...targetGame, currentIndex: nextIdx };
       gameRef.current = updated;
       setGame(updated);
@@ -700,7 +739,7 @@ export default function KadimDil() {
         }
       }
 
-      const roundItems = rings[cat]?.[safeRoundIndex] || [];
+      const roundItems = items;
       if (!roundItems.length) {
         showToast('Bu turda oynanacak soru bulunmuyor.');
         return;
@@ -739,12 +778,10 @@ export default function KadimDil() {
       moveToNextQuestion(initialGame);
     },
     [
-      cat,
       endGame,
       initSpeechRecognition,
+      items,
       moveToNextQuestion,
-      rings,
-      safeRoundIndex,
       sfx,
       showToast,
       stopAll,
@@ -863,7 +900,8 @@ export default function KadimDil() {
     sfx('tab');
     if (nextCat !== cat) {
       setCat(nextCat);
-      setRoundIndex(0);
+      setRoundIndex(-1);
+      setSmartSeed((s) => s + 1);
       stopAll();
       setRingAnimKey((k) => k + 1);
     }
@@ -877,6 +915,9 @@ export default function KadimDil() {
 
   const handleSelectRound = (idx) => {
     setRoundIndex(idx);
+    if (idx < 0) {
+      setSmartSeed((s) => s + 1);
+    }
     sfx('num');
     goHome(true);
     setTimeout(() => setSheetOpen(false), 600);

@@ -1,4 +1,5 @@
 import { CAT_KEYS, IMG, ORDER, RAW_QUESTIONS, TL } from '../data/kadimDilData';
+import { pickFreshQuestions } from './questionHistory';
 
 export const RING_CIRCUMFERENCE = 276.46;
 
@@ -232,6 +233,52 @@ export function buildCategoryRings(cat, catalog = null, imageMap = {}) {
       return list[roundIdx % list.length];
     })
   );
+}
+
+/**
+ * Builds a single fresh ring for a category by picking 1 unseen/oldest-seen question
+ * per available letter using the persistent shuffle-bag history.
+ */
+export function buildSmartFreshRing(
+  cat,
+  catalog = null,
+  imageMap = {},
+  seed = 0
+) {
+  void seed;
+  const sourceCatalog = catalog || getDefaultCatalog();
+  const catItems = Array.isArray(sourceCatalog[cat]) ? sourceCatalog[cat] : [];
+  if (!catItems.length) return [];
+
+  const byLetter = {};
+  catItems.forEach((item) => {
+    if (!item?.h || !item?.a || !item?.q) return;
+    if (!byLetter[item.h]) byLetter[item.h] = [];
+    const resolvedImg = imageMap[item.id] ?? item.img ?? '';
+    byLetter[item.h].push({
+      ...item,
+      img: resolvedImg,
+    });
+  });
+
+  const letters = Object.keys(byLetter).sort((x, y) => {
+    const ix = ORDER.indexOf(x);
+    const iy = ORDER.indexOf(y);
+    return (ix === -1 ? 999 : ix) - (iy === -1 ? 999 : iy);
+  });
+  if (!letters.length) return [];
+
+  return letters.map((letter) => {
+    const list = byLetter[letter];
+    const [picked] = pickFreshQuestions(
+      `kadimdil:${cat}:${letter}`,
+      list,
+      1,
+      (it) => it?.id,
+      { markSeen: false }
+    );
+    return picked || list[0];
+  });
 }
 
 /**

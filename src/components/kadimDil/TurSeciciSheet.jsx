@@ -23,12 +23,20 @@ export default function TurSeciciSheet({
         {CATS[cat]} oyunları ({roundCount})
       </h3>
       <div className="nums" id="nums">
+        <button
+          type="button"
+          className={`smart-pill ${selectedRound < 0 ? 'sel' : ''}`.trim()}
+          style={{ '--i': 0 }}
+          onClick={() => onSelectRound(-1)}
+        >
+          🎲 Akıllı Karma (Tekrarsız)
+        </button>
         {Array.from({ length: roundCount }, (_, i) => (
           <button
             key={i}
             type="button"
             className={i === selectedRound ? 'sel' : ''}
-            style={{ '--i': Math.min(i, 10) }}
+            style={{ '--i': Math.min(i + 1, 10) }}
             onClick={() => onSelectRound(i)}
           >
             {i + 1}

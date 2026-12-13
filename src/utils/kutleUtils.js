@@ -5,6 +5,7 @@ import {
   VALID_MASSES,
 } from '../data/kutleQuestions';
 import { damerauLevenshtein, foldTurkish } from './kadimDilUtils';
+import { pickFreshQuestions } from './questionHistory';
 
 const TAB_PLAYER_KEY = 'kutle_tab_player_id_v1';
 const PLAYER_NAME_KEY = 'kutle_player_name_v1';
@@ -165,11 +166,17 @@ function shuffleArray(arr) {
 }
 
 /**
- * 15 topun her biri için kendi kütle kategorisinden (3, 4, 6, 8, 10) soru seçerek deste üretir.
+ * 15 topun her biri için kendi kütle kategorisinden (3, 4, 6, 8, 10)
+ * daha önce görülmemiş sorulara öncelik vererek (Akıllı Torba) deste üretir.
  */
 export function buildRoundDeck(catalog = null) {
   const source = catalog || getDefaultKutleCatalog();
   const defaults = getDefaultKutleCatalog();
+
+  const massCounts = {};
+  BALL_SEQUENCE.forEach((b) => {
+    massCounts[b.mass] = (massCounts[b.mass] || 0) + 1;
+  });
 
   const pools = {};
   const cursors = {};
@@ -178,7 +185,15 @@ export function buildRoundDeck(catalog = null) {
       Array.isArray(source[m]) && source[m].length > 0
         ? source[m]
         : defaults[m] || [];
-    pools[m] = shuffleArray(catList);
+    const needed = massCounts[m] || 1;
+    const fresh = pickFreshQuestions(
+      `kutle:${m}`,
+      catList,
+      needed,
+      (q) => q?.id,
+      { markSeen: false }
+    );
+    pools[m] = fresh.length > 0 ? fresh : shuffleArray(catList);
     cursors[m] = 0;
   });
 

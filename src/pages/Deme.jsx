@@ -5,6 +5,7 @@ import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, on
 import { collection, doc, setDoc, onSnapshot, addDoc, deleteDoc, updateDoc } from 'firebase/firestore';
 import { Link } from 'react-router-dom';
 import { auth, db, app, appId } from '../config/firebase.js';
+import { pickFreshQuestions } from '../utils/questionHistory.js';
 
 // ============================================================================
 // BÖLÜM 1: GENEL AYARLAR VE YARDIMCI FONKSİYONLAR
@@ -1691,7 +1692,7 @@ export default function Deme() {
 
   const startTurn = () => { setGameState('countdown'); setCountdown(3); };
 
-  // OYUNUN BEYAZ EKRAN VERMESİNİ (%100) ENGELLEYEN "ZIRHLI" KELİME SEÇİCİ FONKSİYONU:
+  // OYUNUN BEYAZ EKRAN VERMESİNİ (%100) ENGELLEYEN "ZIRHLI" + AKILLI TORBALI KELİME SEÇİCİ FONKSİYONU:
   const pickNextWord = () => {
     let categoryWords = [];
     if (selectedCategory && Array.isArray(selectedCategory.words) && selectedCategory.words.length > 0) {
@@ -1700,33 +1701,55 @@ export default function Deme() {
       categoryWords = wordDatabase["Genel"] || [];
     }
 
-    if (!categoryWords || categoryWords.length === 0) {
+    const validCategoryWords = (categoryWords || []).filter(
+      (w) => w && w.word && String(w.word).trim() !== ""
+    );
+
+    if (validCategoryWords.length === 0) {
       setOutOfWords(true); setGameState('gameOver'); return;
     }
 
-    const availableWords = categoryWords.filter(w => w && w.word && !usedWords.includes(w.word));
-    
-    if (availableWords.length === 0) {
-      setOutOfWords(true); setGameState('gameOver'); return; 
+    const bucketKey = `deme:${selectedCategory?.id || selectedCategory?.name || 'Genel'}`;
+    let activeExcluded = usedWords;
+    let didWrapMatchWords = false;
+
+    const remainingInMatch = validCategoryWords.filter(
+      (w) => !usedWords.includes(String(w.word))
+    );
+    if (remainingInMatch.length === 0) {
+      // Tek bir maçta bile kategorideki tüm kelimeler tükendiyse anlık kartı koruyarak başa dön
+      activeExcluded = currentWord?.word ? [String(currentWord.word)] : [];
+      didWrapMatchWords = true;
+    }
+
+    const [randomWord] = pickFreshQuestions(
+      bucketKey,
+      validCategoryWords,
+      1,
+      (w) => String(w.word),
+      { markSeen: true, excludeIds: activeExcluded }
+    );
+
+    if (!randomWord || !randomWord.word) {
+      setOutOfWords(true); setGameState('gameOver'); return;
+    }
+
+    const safeForbidden = Array.isArray(randomWord.forbidden) ? randomWord.forbidden.map(f => String(f || "")) : [];
+    while (safeForbidden.length < 5) safeForbidden.push("");
+
+    const safeWordObject = {
+      word: String(randomWord.word),
+      forbidden: safeForbidden.slice(0, 5)
+    };
+
+    setCurrentWord(safeWordObject);
+    if (didWrapMatchWords) {
+      setUsedWords(
+        currentWord?.word && currentWord.word !== safeWordObject.word
+          ? [String(currentWord.word), safeWordObject.word]
+          : [safeWordObject.word]
+      );
     } else {
-      const randomIndex = Math.floor(Math.random() * availableWords.length);
-      const randomWord = availableWords[randomIndex];
-      
-      if (!randomWord || !randomWord.word) {
-         setUsedWords(prev => [...prev, "BOZUK_KELIME"]);
-         pickNextWord(); 
-         return;
-      }
-
-      const safeForbidden = Array.isArray(randomWord.forbidden) ? randomWord.forbidden.map(f => String(f || "")) : [];
-      while (safeForbidden.length < 5) safeForbidden.push("");
-
-      const safeWordObject = {
-          word: String(randomWord.word),
-          forbidden: safeForbidden.slice(0, 5)
-      };
-
-      setCurrentWord(safeWordObject);
       setUsedWords(prev => [...prev, safeWordObject.word]);
     }
   };
