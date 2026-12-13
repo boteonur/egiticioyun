@@ -5,6 +5,7 @@ export default function KutleSonucModal({
   isSingle,
   roundNumber = 1,
   targetScore,
+  singleEndReason = null,
   p1Name,
   p2Name,
   p1Balls = [],
@@ -28,21 +29,41 @@ export default function KutleSonucModal({
   if (isSingle) {
     // 33 ve aşağısı başarısız, 33'ün üzeri (en az 34) başarılı
     const passed = p1Mass > targetScore;
+    const isPanFullStop = !passed && singleEndReason === 'pan-full';
+    const isImpossibleStop = !passed && singleEndReason === 'impossible';
+
+    let headingText = 'Hedef Kütleye Ulaşılamadı';
+    let subText = `Sonraki tura geçmek için baskülde ${targetScore} kütlenin üzerine çıkmalısın (en az ${
+      targetScore + 1
+    }).`;
+
+    if (passed) {
+      headingText = `${roundNumber}. Tur Tamamlandı!`;
+      subText = `Harika strateji! ${targetScore} kütle sınırının üzerine çıkarak sonraki tura geçmeye hak kazandın.`;
+    } else if (isPanFullStop) {
+      headingText = 'Kefe Doldu — Oyun Sona Erdi';
+      subText =
+        p1Mass < targetScore
+          ? `Ne yazık ki kefe doldu ve ${targetScore} puanın altında kaldığın için sonraki tura geçmeye hak kazanamadın.`
+          : `Ne yazık ki kefe doldu ve ${targetScore} puanın üstüne çıkamadığın için sonraki tura geçmeye hak kazanamadın.`;
+    } else if (isImpossibleStop) {
+      headingText = 'Oyun Sona Erdi';
+      subText = `Ne yazık ki ${targetScore} puan üstüne çıkma ihtimalin kalmadı.`;
+    }
+
     return (
       <div className="kt-modal-overlay">
         <div className="kt-modal-card">
-          <div className="kt-modal-icon">{passed ? '🏆' : '⚖️'}</div>
-          <h2>
-            {passed
-              ? `${roundNumber}. Tur Tamamlandı!`
-              : 'Hedef Kütleye Ulaşılamadı'}
-          </h2>
-          <p className="kt-modal-sub">
-            {passed
-              ? `Harika strateji! ${targetScore} kütle sınırının üzerine çıkarak sonraki tura geçmeye hak kazandın.`
-              : `Sonraki tura geçmek için baskülde ${targetScore} kütlenin üzerine çıkmalısın (en az ${
-                  targetScore + 1
-                }).`}
+          <div className="kt-modal-icon">
+            {passed ? '🏆' : isPanFullStop || isImpossibleStop ? '⚠️' : '⚖️'}
+          </div>
+          <h2>{headingText}</h2>
+          <p
+            className={`kt-modal-sub${
+              isPanFullStop || isImpossibleStop ? ' kt-early-fail-alert' : ''
+            }`}
+          >
+            {subText}
           </p>
 
           <div className="kt-result-scores single">

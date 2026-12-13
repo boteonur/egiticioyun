@@ -21,6 +21,7 @@ import {
   buildRoundDeck,
   checkKutleAnswer,
   createKutleQuestionId,
+  evaluateSinglePlayerContinuation,
   generateKutleRoomCode,
   getDefaultKutleCatalog,
   getSavedPlayerName,
@@ -125,6 +126,7 @@ export default function Kutle() {
   const [spBalls, setSpBalls] = useState([]);
   const [spRoll, setSpRoll] = useState(null); // { destination, reason }
   const [spBallHistory, setSpBallHistory] = useState({});
+  const [spEndReason, setSpEndReason] = useState(null); // 'pan-full' | 'impossible' | 'completed-win' | 'completed-fail'
 
   // --- POST-GAME QUESTION REVIEW STATE ---
   const [dismissedModalKey, setDismissedModalKey] = useState('');
@@ -231,6 +233,7 @@ export default function Kutle() {
       setSpBallIdx(0);
       setSpBalls([]);
       setSpBallHistory({});
+      setSpEndReason(null);
       setSpAnswer(null);
       setSpRoll(null);
       setSpTimeLeft(QUESTION_TIME_LIMIT);
@@ -319,12 +322,19 @@ export default function Kutle() {
       }
 
       const nextIdx = spBallIdx + 1;
+      const remainingDeck = spDeck.slice(nextIdx);
+      const continuation = evaluateSinglePlayerContinuation(
+        nextBalls,
+        remainingDeck,
+        SINGLE_PLAYER_TARGET
+      );
+
       setSpRoll(null);
-      if (nextIdx >= 15) {
+      if (continuation.shouldEnd) {
+        setSpEndReason(continuation.reason);
         setSpPhase('finished');
-        const finalMass = sumPanMass(nextBalls);
         playKutleSfx(
-          finalMass > SINGLE_PLAYER_TARGET ? 'win' : 'lose',
+          continuation.currentMass > SINGLE_PLAYER_TARGET ? 'win' : 'lose',
           mutedRef.current
         );
       } else {
@@ -1173,8 +1183,15 @@ export default function Kutle() {
       ...p1Balls.map((b) => b.index),
       ...(isSingle ? [] : p2Balls.map((b) => b.index)),
     ]);
-    return currentDeck.filter((q) => q && !inPans.has(q.ballIndex));
-  }, [currentDeck, isFinished, isSingle, p1Balls, p2Balls]);
+    return currentDeck.filter((q) => {
+      if (!q || inPans.has(q.ballIndex)) return false;
+      // Tek kişilik erken bitişlerde henüz hiç sorulmamış kalan topları incelemeye dahil etme
+      if (isSingle) {
+        return Boolean(spBallHistory?.[q.ballIndex]);
+      }
+      return true;
+    });
+  }, [currentDeck, isFinished, isSingle, p1Balls, p2Balls, spBallHistory]);
 
   const handleOpenInspectMode = () => {
     setDismissedModalKey(currentMatchKey);
@@ -1301,6 +1318,7 @@ export default function Kutle() {
               currentBallIndex={activeBallIdx}
               phase={activePhase}
               canInspect={isFinished}
+              inspectableMaxIndex={isSingle ? spBallIdx : 14}
               selectedBallIndex={selectedReviewBallIdx}
               onBallClick={handleSelectReviewBall}
             />
@@ -1441,6 +1459,7 @@ export default function Kutle() {
             isSingle={isSingle}
             roundNumber={spRound}
             targetScore={SINGLE_PLAYER_TARGET}
+            singleEndReason={spEndReason}
             p1Name={p1Name}
             p2Name={p2Name}
             p1Balls={p1Balls}

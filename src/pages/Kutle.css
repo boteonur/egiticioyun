@@ -2915,3 +2915,14 @@
     font-size: 0.78rem;
   }
 }
+
+/* Early Termination Warning Alert inside Result Modal */
+.kutle-page .kt-modal-sub.kt-early-fail-alert {
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: rgba(239, 68, 68, 0.18);
+  border: 1.5px solid rgba(248, 113, 113, 0.55);
+  color: #fecaca;
+  font-weight: 800;
+  line-height: 1.42;
+}

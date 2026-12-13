@@ -241,6 +241,66 @@ export function sumPanMass(balls = []) {
 }
 
 /**
+ * Tek kişilik modda her top sonrasında oyunun erken sona erip ermeyeceğini hesaplar.
+ * Başarı şartı kesin olarak: toplam kütle > targetScore (ör. > 33, en az 34).
+ */
+export function evaluateSinglePlayerContinuation(
+  currentBalls = [],
+  remainingDeck = [],
+  targetScore = 33
+) {
+  const currentMass = sumPanMass(currentBalls);
+  const slotsUsed = currentBalls.length;
+  const slotsLeft = Math.max(0, PAN_CAPACITY - slotsUsed);
+
+  // 1) Kefe tamamen dolduysa (6/6) ve kütle <= 33 kaldıysa anında bitir
+  if (slotsLeft === 0 && currentMass <= targetScore) {
+    return {
+      shouldEnd: true,
+      reason: 'pan-full',
+      currentMass,
+      maxPossibleMass: currentMass,
+    };
+  }
+
+  // 2) Piramitteki 15 topun tamamı oynandıysa normal oyun sonu
+  if (!Array.isArray(remainingDeck) || remainingDeck.length === 0) {
+    return {
+      shouldEnd: true,
+      reason: currentMass > targetScore ? 'completed-win' : 'completed-fail',
+      currentMass,
+      maxPossibleMass: currentMass,
+    };
+  }
+
+  // 3) Kefede hala boş yer olsa bile kalan toplardan en yüksek kütleliler alındığında
+  //    dahi 33'ün üzerine çıkılamıyorsa (maxPossibleMass <= 33) anında bitir
+  const canTake = Math.min(slotsLeft, remainingDeck.length);
+  const bestRemainingMass = remainingDeck
+    .map((q) => Number(q?.mass) || 0)
+    .sort((a, b) => b - a)
+    .slice(0, canTake)
+    .reduce((acc, m) => acc + m, 0);
+
+  const maxPossibleMass = currentMass + bestRemainingMass;
+  if (maxPossibleMass <= targetScore) {
+    return {
+      shouldEnd: true,
+      reason: 'impossible',
+      currentMass,
+      maxPossibleMass,
+    };
+  }
+
+  return {
+    shouldEnd: false,
+    reason: null,
+    currentMass,
+    maxPossibleMass,
+  };
+}
+
+/**
  * 2 oyunculu modda doğru cevap ve yön seçimlerine göre topun gideceği hedefi belirler.
  */
 export function resolveTwoPlayerDestination({

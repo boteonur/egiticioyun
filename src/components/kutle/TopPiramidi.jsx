@@ -4,6 +4,7 @@ export default function TopPiramidi({
   currentBallIndex,
   phase,
   canInspect = false,
+  inspectableMaxIndex = 14,
   selectedBallIndex = null,
   onBallClick = null,
 }) {
@@ -13,14 +14,18 @@ export default function TopPiramidi({
         <div key={rIdx} className="kt-pyramid-row">
           {row.map((ball) => {
             const isFinished = phase === 'finished';
+            const isBallInspectable =
+              canInspect && ball.index <= inspectableMaxIndex;
             const isPast = !isFinished && ball.index < currentBallIndex;
             const isCurrent = ball.index === currentBallIndex && !isFinished;
             const isOpening = isCurrent && phase === 'opening';
-            const isSelected = isFinished && selectedBallIndex === ball.index;
+            const isSelected =
+              isFinished && isBallInspectable && selectedBallIndex === ball.index;
 
             let stateClass = 'pending';
-            if (isFinished) stateClass = 'finished-inspect';
-            else if (isPast) stateClass = 'used';
+            if (isFinished) {
+              stateClass = isBallInspectable ? 'finished-inspect' : 'used';
+            } else if (isPast) stateClass = 'used';
             else if (isOpening) stateClass = 'opening';
             else if (isCurrent) stateClass = 'active';
 
@@ -34,22 +39,22 @@ export default function TopPiramidi({
                 )}
                 <div
                   className={`kt-ball metal-${ball.metal} ${stateClass}${
-                    canInspect ? ' clickable' : ''
+                    isBallInspectable ? ' clickable' : ''
                   }${isSelected ? ' selected' : ''}`}
                   onClick={
-                    canInspect && onBallClick
+                    isBallInspectable && onBallClick
                       ? () => onBallClick(ball.index)
                       : undefined
                   }
-                  role={canInspect ? 'button' : undefined}
-                  tabIndex={canInspect ? 0 : undefined}
+                  role={isBallInspectable ? 'button' : undefined}
+                  tabIndex={isBallInspectable ? 0 : undefined}
                   title={
-                    canInspect
+                    isBallInspectable
                       ? `${ball.index + 1}. Topun sorusunu ve cevabını gör`
                       : undefined
                   }
                   onKeyDown={
-                    canInspect && onBallClick
+                    isBallInspectable && onBallClick
                       ? (e) => {
                           if (e.key === 'Enter' || e.key === ' ') {
                             e.preventDefault();
