@@ -38,6 +38,8 @@ import YonSecici from '../components/kutle/YonSecici.jsx';
 import YuvarlananTop from '../components/kutle/YuvarlananTop.jsx';
 import KutleLobi from '../components/kutle/KutleLobi.jsx';
 import KutleSonucModal from '../components/kutle/KutleSonucModal.jsx';
+import KutleIncelemeSahnesi from '../components/kutle/KutleIncelemeSahnesi.jsx';
+import KacanToplarCekmecesi from '../components/kutle/KacanToplarCekmecesi.jsx';
 import KutleYoneticiModal from '../components/kutle/KutleYoneticiModal.jsx';
 import KutleHizliSohbet from '../components/kutle/KutleHizliSohbet.jsx';
 import './Kutle.css';
@@ -122,6 +124,18 @@ export default function Kutle() {
   const [spAnswer, setSpAnswer] = useState(null);
   const [spBalls, setSpBalls] = useState([]);
   const [spRoll, setSpRoll] = useState(null); // { destination, reason }
+  const [spBallHistory, setSpBallHistory] = useState({});
+
+  // --- POST-GAME QUESTION REVIEW STATE ---
+  const [dismissedModalKey, setDismissedModalKey] = useState('');
+  const [reviewSelection, setReviewSelection] = useState({
+    matchKey: '',
+    ballIndex: null,
+  });
+  const [escapedTrayState, setEscapedTrayState] = useState({
+    matchKey: '',
+    open: false,
+  });
 
   // --- MULTIPLAYER ROOM STATE ---
   const [roomCode, setRoomCode] = useState('');
@@ -216,6 +230,7 @@ export default function Kutle() {
       setSpDeck(deck);
       setSpBallIdx(0);
       setSpBalls([]);
+      setSpBallHistory({});
       setSpAnswer(null);
       setSpRoll(null);
       setSpTimeLeft(QUESTION_TIME_LIMIT);
@@ -238,10 +253,20 @@ export default function Kutle() {
   }, [mode, spPhase, spBallIdx]);
 
   const triggerSingleRoll = useCallback(
-    (destination, reason) => {
+    (destination, reason, meta = {}) => {
       const currentQ = spDeck[spBallIdx];
       if (!currentQ) return;
 
+      setSpBallHistory((prev) => ({
+        ...prev,
+        [currentQ.ballIndex]: {
+          ballIndex: currentQ.ballIndex,
+          destination,
+          reason,
+          userAnswer: meta.userAnswer ?? null,
+          correct: Boolean(meta.correct),
+        },
+      }));
       setSpRoll({ destination, reason });
       setSpPhase('rolling');
       playKutleSfx('roll', mutedRef.current, currentQ.mass);
@@ -260,7 +285,8 @@ export default function Kutle() {
           playKutleSfx('wrong', mutedRef.current);
           triggerSingleRoll(
             'single-out',
-            `Süre doldu! Doğru cevap: ${currentQ?.answer || ''}`
+            `Süre doldu! Doğru cevap: ${currentQ?.answer || ''}`,
+            { userAnswer: null, correct: false }
           );
           return 0;
         }
@@ -298,7 +324,7 @@ export default function Kutle() {
         setSpPhase('finished');
         const finalMass = sumPanMass(nextBalls);
         playKutleSfx(
-          finalMass >= SINGLE_PLAYER_TARGET ? 'win' : 'lose',
+          finalMass > SINGLE_PLAYER_TARGET ? 'win' : 'lose',
           mutedRef.current
         );
       } else {
@@ -324,7 +350,8 @@ export default function Kutle() {
       playKutleSfx('wrong', mutedRef.current);
       triggerSingleRoll(
         'single-out',
-        `Yanlış cevap! Doğru cevap: ${currentQ.answer}`
+        `Yanlış cevap! Doğru cevap: ${currentQ.answer}`,
+        { userAnswer: ans, correct: false }
       );
     }
   };
@@ -332,9 +359,15 @@ export default function Kutle() {
   const handleSingleDirection = (dir) => {
     if (spPhase !== 'choosing') return;
     if (dir === 'take') {
-      triggerSingleRoll('single-in', 'Top kefeye yerleşiyor!');
+      triggerSingleRoll('single-in', 'Top kefeye yerleşiyor!', {
+        userAnswer: spAnswer,
+        correct: true,
+      });
     } else {
-      triggerSingleRoll('single-out', 'Top dışarı gönderildi!');
+      triggerSingleRoll('single-out', 'Top dışarı gönderildi!', {
+        userAnswer: spAnswer,
+        correct: true,
+      });
     }
   };
 
@@ -377,6 +410,9 @@ export default function Kutle() {
         rollResult: null,
         p1Balls: [],
         p2Balls: [],
+        ballHistory: {},
+        seriesScore: { p1: 0, p2: 0, ties: 0, matches: 0 },
+        rematchRequest: null,
         chatMessages: [],
         updatedAt: Date.now(),
       };
@@ -672,11 +708,41 @@ export default function Kutle() {
             ? [...(room.p2Balls || []), ballObj]
             : room.p2Balls || [];
 
+        const nextHistory = currentQ
+          ? {
+              ...(room.ballHistory || {}),
+              [currentQ.ballIndex]: {
+                ballIndex: currentQ.ballIndex,
+                destination: dest,
+                reason: room.rollResult?.reason || '',
+                p1Answer: room.answers?.p1 || null,
+                p2Answer: room.answers?.p2 || null,
+              },
+            }
+          : room.ballHistory || {};
+
         const nextIdx = (room.ballIdx || 0) + 1;
         if (nextIdx >= 15) {
+          const m1 = sumPanMass(nextP1);
+          const m2 = sumPanMass(nextP2);
+          const prevSeries = room.seriesScore || {
+            p1: 0,
+            p2: 0,
+            ties: 0,
+            matches: 0,
+          };
+          const nextSeries = {
+            p1: (prevSeries.p1 || 0) + (m1 > m2 ? 1 : 0),
+            p2: (prevSeries.p2 || 0) + (m2 > m1 ? 1 : 0),
+            ties: (prevSeries.ties || 0) + (m1 === m2 ? 1 : 0),
+            matches: (prevSeries.matches || 0) + 1,
+          };
           updateDoc(roomRef, {
             p1Balls: nextP1,
             p2Balls: nextP2,
+            ballHistory: nextHistory,
+            seriesScore: nextSeries,
+            rematchRequest: null,
             phase: 'finished',
             status: 'finished',
             updatedAt: Date.now(),
@@ -685,6 +751,7 @@ export default function Kutle() {
           updateDoc(roomRef, {
             p1Balls: nextP1,
             p2Balls: nextP2,
+            ballHistory: nextHistory,
             ballIdx: nextIdx,
             phase: 'opening',
             answers: { p1: null, p2: null },
@@ -724,6 +791,8 @@ export default function Kutle() {
       rollResult: null,
       p1Balls: [],
       p2Balls: [],
+      ballHistory: {},
+      rematchRequest: null,
       updatedAt: Date.now(),
     }).catch(() => {});
   };
@@ -770,7 +839,7 @@ export default function Kutle() {
     }).catch(() => {});
   };
 
-  const handleMultiRematch = async () => {
+  const handleAcceptRematch = async () => {
     if (!db || !roomCode) return;
     prevCountsRef.current = { p1: 0, p2: 0, sp: 0 };
     const roomRef = doc(
@@ -793,6 +862,73 @@ export default function Kutle() {
       rollResult: null,
       p1Balls: [],
       p2Balls: [],
+      ballHistory: {},
+      rematchRequest: null,
+      updatedAt: Date.now(),
+    }).catch(() => {});
+  };
+
+  const handleRequestRematch = async () => {
+    if (!db || !roomCode || !room) return;
+    // Rakip zaten davet gönderdiyse eşzamanlı tıklamada doğrudan kabul et
+    if (
+      room.rematchRequest?.status === 'pending' &&
+      room.rematchRequest.fromRole &&
+      room.rematchRequest.fromRole !== myRole
+    ) {
+      await handleAcceptRematch();
+      return;
+    }
+
+    const myName =
+      room.players?.[myRole]?.name ||
+      (myRole === 'p1' ? '1. Oyuncu' : '2. Oyuncu');
+    playKutleSfx('default', mutedRef.current);
+
+    const roomRef = doc(
+      db,
+      'artifacts',
+      appId,
+      'public',
+      'data',
+      'kutle_rooms',
+      roomCode
+    );
+    await updateDoc(roomRef, {
+      rematchRequest: {
+        fromRole: myRole,
+        fromName: myName,
+        status: 'pending',
+        ts: Date.now(),
+      },
+      updatedAt: Date.now(),
+    }).catch(() => {});
+  };
+
+  const handleDeclineRematch = async () => {
+    if (!db || !roomCode || !room) return;
+    const myName =
+      room.players?.[myRole]?.name ||
+      (myRole === 'p1' ? '1. Oyuncu' : '2. Oyuncu');
+    playKutleSfx('wrong', mutedRef.current);
+
+    const roomRef = doc(
+      db,
+      'artifacts',
+      appId,
+      'public',
+      'data',
+      'kutle_rooms',
+      roomCode
+    );
+    await updateDoc(roomRef, {
+      rematchRequest: {
+        ...(room.rematchRequest || {}),
+        status: 'declined',
+        byRole: myRole,
+        byName: myName,
+        ts: Date.now(),
+      },
       updatedAt: Date.now(),
     }).catch(() => {});
   };
@@ -984,8 +1120,11 @@ export default function Kutle() {
     ? playerName || 'Oyuncu'
     : room?.players?.p1?.name || '1. Oyuncu';
   const p2Name = room?.players?.p2?.name || '2. Oyuncu';
-  const p1Balls = isSingle ? spBalls : room?.p1Balls || [];
-  const p2Balls = room?.p2Balls || [];
+  const p1Balls = useMemo(
+    () => (isSingle ? spBalls : room?.p1Balls || []),
+    [isSingle, room?.p1Balls, spBalls]
+  );
+  const p2Balls = useMemo(() => room?.p2Balls || [], [room?.p2Balls]);
 
   const oppRole = myRole === 'p1' ? 'p2' : 'p1';
   const mySubmittedAnswer = isSingle
@@ -996,6 +1135,69 @@ export default function Kutle() {
     : false;
 
   const activeRoll = isSingle ? spRoll : room?.rollResult || null;
+
+  // --- OYUN SONU SORU & CEVAP İNCELEME HESAPLAMALARI ---
+  const isFinished = activePhase === 'finished';
+  const currentDeck = useMemo(
+    () => (isSingle ? spDeck : room?.deck || []),
+    [isSingle, room?.deck, spDeck]
+  );
+  const currentBallHistory = isSingle ? spBallHistory : room?.ballHistory || {};
+  const currentMatchKey = isSingle
+    ? `sp-${spRound}-${spDeck[0]?.id || 'init'}`
+    : `mp-${roomCode}-${room?.seriesScore?.matches || 0}-${
+        room?.deck?.[0]?.id || 'init'
+      }`;
+
+  const isResultModalOpen = isFinished && dismissedModalKey !== currentMatchKey;
+  const selectedReviewBallIdx =
+    isFinished && reviewSelection.matchKey === currentMatchKey
+      ? reviewSelection.ballIndex
+      : null;
+  const reviewQuestion =
+    selectedReviewBallIdx != null
+      ? currentDeck[selectedReviewBallIdx] || null
+      : null;
+  const reviewHistoryEntry =
+    selectedReviewBallIdx != null
+      ? currentBallHistory?.[selectedReviewBallIdx] || null
+      : null;
+  const isEscapedTrayOpen =
+    isFinished &&
+    escapedTrayState.matchKey === currentMatchKey &&
+    escapedTrayState.open;
+
+  const escapedBalls = useMemo(() => {
+    if (!isFinished) return [];
+    const inPans = new Set([
+      ...p1Balls.map((b) => b.index),
+      ...(isSingle ? [] : p2Balls.map((b) => b.index)),
+    ]);
+    return currentDeck.filter((q) => q && !inPans.has(q.ballIndex));
+  }, [currentDeck, isFinished, isSingle, p1Balls, p2Balls]);
+
+  const handleOpenInspectMode = () => {
+    setDismissedModalKey(currentMatchKey);
+  };
+
+  const handleReopenResultModal = () => {
+    setDismissedModalKey('');
+    setEscapedTrayState({ matchKey: currentMatchKey, open: false });
+  };
+
+  const handleSelectReviewBall = (ballIndex) => {
+    setDismissedModalKey(currentMatchKey);
+    setReviewSelection({ matchKey: currentMatchKey, ballIndex });
+    playKutleSfx('default', mutedRef.current);
+  };
+
+  const handleToggleEscapedTray = () => {
+    setDismissedModalKey(currentMatchKey);
+    setEscapedTrayState((prev) => ({
+      matchKey: currentMatchKey,
+      open: !(prev.matchKey === currentMatchKey && prev.open),
+    }));
+  };
 
   // Ekrana gerçekten açılan soruları kalıcı soru geçmişine kaydet
   useEffect(() => {
@@ -1078,15 +1280,33 @@ export default function Kutle() {
         />
       ) : (
         <main className="kt-arena">
+          {/* 2 OYUNCULU MOD: İki Oyuncu Arası Toplam Seri Skoru */}
+          {!isSingle && (
+            <div className="kt-series-banner" aria-label="İki Oyuncu Toplam Skor">
+              <span className="kt-sb-name p1">{p1Name}</span>
+              <div className="kt-sb-score">
+                <small>TOPLAM SKOR</small>
+                <strong>
+                  {room?.seriesScore?.p1 || 0} <span>:</span>{' '}
+                  {room?.seriesScore?.p2 || 0}
+                </strong>
+              </div>
+              <span className="kt-sb-name p2">{p2Name}</span>
+            </div>
+          )}
+
           {/* ÜST BÖLÜM: 15 Metal Top Piramidi */}
           <section className="kt-upper-zone">
             <TopPiramidi
               currentBallIndex={activeBallIdx}
               phase={activePhase}
+              canInspect={isFinished}
+              selectedBallIndex={selectedReviewBallIdx}
+              onBallClick={handleSelectReviewBall}
             />
           </section>
 
-          {/* ORTA SAHNE: Açılma Animasyonu / Soru / Yön Seçimi / Yuvarlanma */}
+          {/* ORTA SAHNE: Açılma Animasyonu / Soru / Yön Seçimi / Yuvarlanma / Oyun Sonu İnceleme */}
           <section className="kt-middle-zone">
             {(activePhase === 'opening' || activePhase === 'question') && (
               <SoruSahnesi
@@ -1134,6 +1354,28 @@ export default function Kutle() {
                 reason={activeRoll.reason}
               />
             )}
+
+            {isFinished && (
+              <KutleIncelemeSahnesi
+                isSingle={isSingle}
+                question={reviewQuestion}
+                historyEntry={reviewHistoryEntry}
+                p1Name={p1Name}
+                p2Name={p2Name}
+                myRole={myRole}
+                rematchRequest={room?.rematchRequest || null}
+                onAcceptRematch={handleAcceptRematch}
+                onDeclineRematch={handleDeclineRematch}
+                onOpenResultModal={handleReopenResultModal}
+                onOpenEscapedTray={() =>
+                  setEscapedTrayState({
+                    matchKey: currentMatchKey,
+                    open: true,
+                  })
+                }
+                escapedCount={escapedBalls.length}
+              />
+            )}
           </section>
 
           {/* ALT BÖLÜM: Dijital Basküller ve 6 Kapasiteli Kefeler */}
@@ -1152,6 +1394,9 @@ export default function Kutle() {
                 (activeRoll?.destination === 'p1' ||
                   activeRoll?.destination === 'single-in')
               }
+              canInspectBalls={isFinished}
+              selectedBallIndex={selectedReviewBallIdx}
+              onBallClick={(b) => handleSelectReviewBall(b.index)}
             />
 
             {!isSingle && (
@@ -1170,13 +1415,29 @@ export default function Kutle() {
                     activePhase === 'rolling' &&
                     activeRoll?.destination === 'p2'
                   }
+                  canInspectBalls={isFinished}
+                  selectedBallIndex={selectedReviewBallIdx}
+                  onBallClick={(b) => handleSelectReviewBall(b.index)}
                 />
               </>
             )}
           </section>
 
+          {/* ALT SİMGE & AÇILIR ÇEKMECE: Kaçan ve Başarısız Toplar */}
+          {isFinished && (
+            <KacanToplarCekmecesi
+              isSingle={isSingle}
+              escapedBalls={escapedBalls}
+              ballHistory={currentBallHistory}
+              isOpen={isEscapedTrayOpen}
+              selectedBallIndex={selectedReviewBallIdx}
+              onToggleOpen={handleToggleEscapedTray}
+              onSelectBall={handleSelectReviewBall}
+            />
+          )}
+
           <KutleSonucModal
-            isOpen={activePhase === 'finished'}
+            isOpen={isResultModalOpen}
             isSingle={isSingle}
             roundNumber={spRound}
             targetScore={SINGLE_PLAYER_TARGET}
@@ -1185,10 +1446,14 @@ export default function Kutle() {
             p1Balls={p1Balls}
             p2Balls={p2Balls}
             myRole={myRole}
+            seriesScore={room?.seriesScore || null}
+            rematchRequest={room?.rematchRequest || null}
             onNextRound={() => startSinglePlayer(spRound + 1)}
-            onReplay={() =>
-              isSingle ? startSinglePlayer(spRound) : handleMultiRematch()
-            }
+            onReplay={() => startSinglePlayer(spRound)}
+            onRequestRematch={handleRequestRematch}
+            onAcceptRematch={handleAcceptRematch}
+            onDeclineRematch={handleDeclineRematch}
+            onInspectQuestions={handleOpenInspectMode}
             onBackToLobby={handleLeaveToLobby}
           />
         </main>

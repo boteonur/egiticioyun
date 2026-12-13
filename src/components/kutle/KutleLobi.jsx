@@ -163,7 +163,7 @@ export default function KutleLobi({
             <h3>Tek Baskül Mücadelesi</h3>
             <p>
               Soruları bil, topları <strong>Al</strong> ya da <strong>At</strong>.
-              6 top yuvasıyla baskülde en az <strong>{SINGLE_PLAYER_TARGET}</strong>{' '}
+              6 top yuvasıyla baskülde <strong>{SINGLE_PLAYER_TARGET} üstü</strong>{' '}
               kütle toplayarak turu geç!
             </p>
             <button

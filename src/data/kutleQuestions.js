@@ -61,7 +61,8 @@ export const BALL_SEQUENCE = [
 export const PAN_CAPACITY = 6;
 export const QUESTION_TIME_LIMIT = 20;
 export const CHOICE_TIME_LIMIT = 12;
-export const SINGLE_PLAYER_TARGET = 40;
+// Tek oyunculu modda başarılı sayılmak için 33'ün ÜZERİNDE (en az 34) kütle toplanmalıdır
+export const SINGLE_PLAYER_TARGET = 33;
 
 export const QUICK_EMOJIS = ['👏', '🔥', '😎', '🤔', '😅', '🎯', '⚖️', '🏆'];
 

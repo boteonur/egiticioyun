@@ -17,15 +17,21 @@ export default function DijitalBaskul({
   balls = [],
   impactKey = 0,
   highlightTarget = false,
+  canInspectBalls = false,
+  selectedBallIndex = null,
+  onBallClick = null,
 }) {
   const totalMass = sumPanMass(balls);
   const isFull = balls.length >= PAN_CAPACITY;
+  const targetPassed = targetScore != null && totalMass > targetScore;
+  const neededForPass =
+    targetScore != null ? Math.max(0, targetScore + 1 - totalMass) : 0;
 
   return (
     <div
       className={`kt-scale-unit${isMe ? ' is-me' : ''}${
         highlightTarget ? ' is-target' : ''
-      }${isFull ? ' is-full' : ''}`}
+      }${isFull ? ' is-full' : ''}${canInspectBalls ? ' inspectable' : ''}`}
     >
       {/* Kefe Üzerindeki 6 Top Yuvası (3 - 2 - 1 Piramit) */}
       <div
@@ -37,6 +43,8 @@ export default function DijitalBaskul({
             <div key={rIdx} className="kt-pan-slot-row">
               {row.map((slotIdx) => {
                 const placedBall = balls[slotIdx];
+                const isSelected =
+                  placedBall && selectedBallIndex === placedBall.index;
                 return (
                   <div
                     key={slotIdx}
@@ -44,7 +52,31 @@ export default function DijitalBaskul({
                   >
                     {placedBall ? (
                       <div
-                        className={`kt-ball kt-pan-ball metal-${placedBall.metal}`}
+                        className={`kt-ball kt-pan-ball metal-${placedBall.metal}${
+                          canInspectBalls ? ' clickable' : ''
+                        }${isSelected ? ' selected' : ''}`}
+                        onClick={
+                          canInspectBalls && onBallClick
+                            ? () => onBallClick(placedBall)
+                            : undefined
+                        }
+                        role={canInspectBalls ? 'button' : undefined}
+                        tabIndex={canInspectBalls ? 0 : undefined}
+                        title={
+                          canInspectBalls
+                            ? `${placedBall.index + 1}. Topun sorusunu ve cevabını gör`
+                            : undefined
+                        }
+                        onKeyDown={
+                          canInspectBalls && onBallClick
+                            ? (e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault();
+                                  onBallClick(placedBall);
+                                }
+                              }
+                            : undefined
+                        }
                       >
                         <span className="kt-ball-num">{placedBall.mass}</span>
                       </div>
@@ -86,9 +118,9 @@ export default function DijitalBaskul({
 
         {isSingle && targetScore != null && (
           <div className="kt-scale-target">
-            <span>Tur Hedefi: {targetScore}</span>
-            <span className={totalMass >= targetScore ? 'ok' : ''}>
-              {totalMass >= targetScore ? '✓ Hedef Aşıldı' : `Kalan: ${targetScore - totalMass}`}
+            <span>Tur Hedefi: {targetScore} Üstü</span>
+            <span className={targetPassed ? 'ok' : ''}>
+              {targetPassed ? '✓ Hedef Aşıldı' : `Gereken: +${neededForPass}`}
             </span>
           </div>
         )}
