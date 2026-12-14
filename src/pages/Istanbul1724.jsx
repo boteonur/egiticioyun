@@ -173,7 +173,7 @@ export default function Istanbul1724() {
             speaker: 'Zeynep',
             role: 'Yüksek Cami Kitabesi',
             avatar: '📜',
-            text: 'Bu taş kitabe çok yüksekte! 1.07 boyumla yukarıdaki rakamları tam okuyamıyorum. TAB ile Yasir abime geçip ona okutmalıyım!',
+            text: 'Bu taş kitabe çok yüksekte! Yukarıdaki rakamları tam okuyamıyorum. TAB ile Yasir abime geçip ona okutmalıyım!',
             choices: [{ label: 'Yasir’e geçip okuyalım!', action: null }],
           });
           return;
@@ -337,8 +337,8 @@ export default function Istanbul1724() {
       onCharacterChange: (charId) => {
         showToast(
           charId === 'yasir'
-            ? '🟢 Yasir kontrolünde (1.66 m — Zıplama & Yüksek Erişim)'
-            : '🔵 Zeynep kontrolünde (1.07 m — Eğilerek Geçiş & Keskin Gözlem)'
+            ? '🟢 Yasir kontrolünde (Zıplama & Yüksek Erişim)'
+            : '🔵 Zeynep kontrolünde (Eğilerek Geçiş & Keskin Gözlem)'
         );
       },
     });
@@ -513,8 +513,8 @@ export default function Istanbul1724() {
             <h1>İSTANBUL 1724: ZAMAN KAPISI</h1>
             <p className="i24-intro-story">
               Günümüz Türkiye’sinde yaşayan iki kardeş —{' '}
-              <strong>Yasir (14 yaş, 1.66 m)</strong> ve{' '}
-              <strong>Zeynep (10 yaş, 1.07 m)</strong> — gizemli bir parıltının
+              <strong>Yasir</strong> ve{' '}
+              <strong>Zeynep</strong> — gizemli bir parıltının
               ardından kendilerini <strong>1724 Lale Devri İstanbul’unda</strong>{' '}
               tarihi bir mahallede bulurlar! Cumbalı konaklar, Büyük Meydan
               Çeşmesi, cami, türbe, aktar, sahaf ve seyyar satıcılar arasında
@@ -524,11 +524,11 @@ export default function Istanbul1724() {
 
             <div className="i24-intro-twins">
               <div className="i24-twin-pill yasir">
-                <strong>🟢 Yasir (1.66 m • 53 kg)</strong>
+                <strong>🟢 Yasir</strong>
                 <span>Yüksek sandıklara sıçrar, yüksek kitabeleri okur</span>
               </div>
               <div className="i24-twin-pill zeynep">
-                <strong>🔵 Zeynep (1.07 m • 33 kg)</strong>
+                <strong>🔵 Zeynep</strong>
                 <span>Alçak taş kemerlerden eğilerek geçer, çiçek şifrelerini çözer</span>
               </div>
             </div>

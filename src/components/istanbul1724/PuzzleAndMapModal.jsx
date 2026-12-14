@@ -248,7 +248,7 @@ export default function PuzzleAndMapModal({
                 <strong>1. Usturlab Çarkı (Zeynep)</strong>
                 <p>
                   Kuzeydoğudaki Kadim Türbe’nin güney taş duvarındaki alçak
-                  kemerden yalnızca 1.07m Zeynep eğilerek (C) geçebilir!
+                  kemerden yalnızca Zeynep eğilerek (C) geçebilir!
                 </p>
               </div>
               <div className={questState.gotCompass ? 'solved' : ''}>
