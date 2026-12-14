@@ -1,9 +1,5 @@
 import * as THREE from 'three';
-import { Sky } from 'three/examples/jsm/objects/Sky.js';
-import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {
   CHARACTERS,
   LANDMARKS,
@@ -14,6 +10,7 @@ import {
 } from './constants.js';
 import {
   animateCharacterRig,
+  animateNpcRig,
   buildOttomanNpc,
   buildYasirCharacter,
   buildZeynepCharacter,
@@ -23,6 +20,58 @@ import { setTextureMaxAnisotropy } from './textures.js';
 import { IstanbulAudioEngine } from './audio.js';
 
 const GRAVITY = 21.0;
+
+const AMBIENT_VILLAGER_DEFS = [
+  {
+    id: 'amb_1',
+    patrolCenter: { x: 0, z: 0 },
+    patrolRadius: 8.2,
+    patrolSpeed: 0.11,
+    initialAngle: 0.9,
+    hasBasket: true,
+    appearance: {
+      robeColor: '#5c3d2e',
+      vestColor: '#3f2a1d',
+      sashColor: '#9c2f27',
+      turbanColor: '#e8e0cf',
+      beard: true,
+      gender: 'male',
+      height: 1.71,
+    },
+  },
+  {
+    id: 'amb_2',
+    patrolCenter: { x: 0, z: 0 },
+    patrolRadius: 9.4,
+    patrolSpeed: -0.095,
+    initialAngle: 3.1,
+    hasBasket: true,
+    appearance: {
+      robeColor: '#66343c',
+      vestColor: '#4a252c',
+      sashColor: '#c9a66b',
+      headscarfColor: '#ece4d4',
+      gender: 'female',
+      height: 1.62,
+    },
+  },
+  {
+    id: 'amb_3',
+    patrolCenter: { x: 0, z: 0 },
+    patrolRadius: 7.5,
+    patrolSpeed: 0.085,
+    initialAngle: 4.8,
+    appearance: {
+      robeColor: '#32404d',
+      vestColor: '#4f3a29',
+      sashColor: '#b54632',
+      turbanColor: '#e4dac7',
+      beard: true,
+      gender: 'male',
+      height: 1.73,
+    },
+  },
+];
 
 export class IstanbulEngine {
   constructor(container, callbacks = {}) {
@@ -35,13 +84,13 @@ export class IstanbulEngine {
     this.questState = {};
     this.lastToastTime = 0;
 
-    // Three.js sahne, kamera ve yüksek kaliteli PBR renderer kurulumu
+    // Three.js sahne, kamera ve net MSAA PBR renderer kurulumu
     this.scene = new THREE.Scene();
-    this.scene.fog = new THREE.FogExp2('#d2b08e', 0.0064);
+    this.scene.fog = new THREE.FogExp2('#ddd3c0', 0.0042);
 
     const w = container.clientWidth || window.innerWidth;
     const h = container.clientHeight || window.innerHeight;
-    this.camera = new THREE.PerspectiveCamera(54, w / h, 0.15, 520);
+    this.camera = new THREE.PerspectiveCamera(52, w / h, 0.15, 520);
 
     this.renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -53,100 +102,54 @@ export class IstanbulEngine {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.06;
+    this.renderer.toneMappingExposure = 1.0;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     container.appendChild(this.renderer.domElement);
 
     // Maksimum anizotropik doku keskinliği
     setTextureMaxAnisotropy(this.renderer.capabilities.getMaxAnisotropy());
 
-    // Fiziksel Atmosferik Gökyüzü (Preetham + Volümetrik Bulutlar) ve IBL Ortam Yansıması
-    this.sky = new Sky();
-    this.sky.scale.setScalar(480);
-    const skyUniforms = this.sky.material.uniforms;
-    skyUniforms.turbidity.value = 5.5;
-    skyUniforms.rayleigh.value = 1.85;
-    skyUniforms.mieCoefficient.value = 0.0055;
-    skyUniforms.mieDirectionalG.value = 0.82;
-    skyUniforms.cloudCoverage.value = 0.36;
-    skyUniforms.cloudDensity.value = 0.42;
-    skyUniforms.cloudElevation.value = 0.55;
-    const sunDir = new THREE.Vector3();
-    const phi = THREE.MathUtils.degToRad(90 - 22); // Altın saat güneş açısı
-    const theta = THREE.MathUtils.degToRad(138);
-    sunDir.setFromSphericalCoords(1, phi, theta);
-    skyUniforms.sunPosition.value.copy(sunDir);
-
-    // PMREM IBL yansıma haritasını doğrudan gökyüzünden üret
-    const pmremGenerator = new THREE.PMREMGenerator(this.renderer);
-    pmremGenerator.compileEquirectangularShader();
-    const envScene = new THREE.Scene();
-    const envSky = new Sky();
-    envSky.scale.setScalar(100);
-    Object.keys(skyUniforms).forEach((k) => {
-      if (envSky.material.uniforms[k]) {
-        envSky.material.uniforms[k].value =
-          skyUniforms[k].value instanceof THREE.Vector3
-            ? skyUniforms[k].value.clone()
-            : skyUniforms[k].value;
-      }
-    });
-    envSky.material.uniforms.showSunDisc.value = 0;
-    envScene.add(envSky);
-    this.envRT = pmremGenerator.fromScene(envScene, 0.04);
-    this.scene.environment = this.envRT.texture;
-    this.scene.environmentIntensity = 0.72;
-    pmremGenerator.dispose();
-
-    skyUniforms.showSunDisc.value = 1;
+    // Dengeli, doğal gün ışığı İstanbul Gökyüzü Shader'ı (patlama / beyaz sis yapmaz!)
+    const sunDir = new THREE.Vector3(0.56, 0.52, -0.64).normalize();
+    this.sky = this.createDaylightSkyDome(sunDir);
     this.scene.add(this.sky);
 
-    // Altın saat İstanbul üç noktalı sinematik ışıklandırma + yüksek çözünürlüklü gölge
-    const hemi = new THREE.HemisphereLight('#ffebd2', '#524034', 0.68);
+    // Kontrollü PMREM IBL ortam yansıması (kurşun kubbe, bakır, çini ve su yansımaları için)
+    const pmremGenerator = new THREE.PMREMGenerator(this.renderer);
+    this.envRT = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
+    this.scene.environment = this.envRT.texture;
+    this.scene.environmentIntensity = 0.34;
+    pmremGenerator.dispose();
+
+    // Doğal öğleden sonra İstanbul güneş ışığı + yüksek çözünürlüklü net gölgeler
+    const hemi = new THREE.HemisphereLight('#c4daf0', '#7c654d', 0.72);
     this.scene.add(hemi);
 
-    const sun = new THREE.DirectionalLight('#ffddb0', 2.45);
-    sun.position.copy(sunDir).multiplyScalar(68);
+    const sun = new THREE.DirectionalLight('#fff0d2', 2.35);
+    sun.position.copy(sunDir).multiplyScalar(72);
     sun.castShadow = true;
     const shadowRes = this.renderer.capabilities.maxTextureSize >= 4096 ? 4096 : 2048;
     sun.shadow.mapSize.set(shadowRes, shadowRes);
-    sun.shadow.camera.near = 6;
-    sun.shadow.camera.far = 160;
+    sun.shadow.camera.near = 8;
+    sun.shadow.camera.far = 165;
     const d = 46;
     sun.shadow.camera.left = -d;
     sun.shadow.camera.right = d;
     sun.shadow.camera.top = d;
     sun.shadow.camera.bottom = -d;
     sun.shadow.bias = -0.00035;
-    sun.shadow.normalBias = 0.028;
-    sun.shadow.radius = 2.4;
+    sun.shadow.normalBias = 0.03;
+    sun.shadow.radius = 2.0;
     this.scene.add(sun);
 
-    const fillLight = new THREE.DirectionalLight('#93c5fd', 0.42);
-    fillLight.position.set(-34, 22, 30);
+    const fillLight = new THREE.DirectionalLight('#9bc2e6', 0.28);
+    fillLight.position.set(-34, 22, 32);
     this.scene.add(fillLight);
-
-    // 4x MSAA + Sinematik Bloom + ACES Filmic OutputPass
-    const rt = new THREE.WebGLRenderTarget(Math.max(1, w * dpr), Math.max(1, h * dpr), {
-      type: THREE.HalfFloatType,
-      samples: this.renderer.capabilities.isWebGL2 ? 4 : 0,
-    });
-    this.composer = new EffectComposer(this.renderer, rt);
-    this.composer.setPixelRatio(dpr);
-    this.composer.setSize(w, h);
-    this.composer.addPass(new RenderPass(this.scene, this.camera));
-    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0.24, 0.5, 0.92);
-    this.composer.addPass(this.bloomPass);
-    this.composer.addPass(new OutputPass());
 
     // 1724 İstanbul mahallesini kur
     const { colliders, animated } = buildIstanbulWorld(this.scene);
     this.colliders = colliders;
     this.animated = animated;
-
-    // Güneş ışığında süzülen atmosferik altın toz zerrecikleri
-    this.dustMotes = this.createAmbientDust();
-    this.scene.add(this.dustMotes);
 
     // Zaman geçidi açıldığında fırlayacak yıldız parçacıkları
     this.portalParticles = this.createPortalParticles();
@@ -188,13 +191,23 @@ export class IstanbulEngine {
     this.activeCharId = 'yasir';
     this.syncCharacterMeshes();
 
-    // 1700'ler Mahalle NPC'leri
+    // 1700'ler Mahalle NPC'leri (görev karakterleri)
     this.npcs = NPC_DEFS.map((def) => {
-      const npc = buildOttomanNpc(def);
+      const npc = buildOttomanNpc(def, true);
       npc.root.position.set(def.x, 0, def.z);
       npc.root.rotation.y = def.yaw || 0;
       this.scene.add(npc.root);
       return npc;
+    });
+
+    // Meydanda dolaşan canlı 1724 mahalle sakinleri (etiketsiz arka plan yaşamı)
+    this.ambientVillagers = AMBIENT_VILLAGER_DEFS.map((def) => {
+      const v = buildOttomanNpc(def, false);
+      const sx = def.patrolCenter.x + Math.cos(def.initialAngle) * def.patrolRadius;
+      const sz = def.patrolCenter.z + Math.sin(def.initialAngle) * def.patrolRadius;
+      v.root.position.set(sx, 0, sz);
+      this.scene.add(v.root);
+      return v;
     });
 
     // Üçüncü şahıs kamera durumu (açılışta Yasir'in arkasından Büyük Meydan'a bakar)
@@ -222,24 +235,83 @@ export class IstanbulEngine {
     this.rafId = requestAnimationFrame(this.animate);
   }
 
-  createAmbientDust() {
-    const count = 160;
-    const positions = new Float32Array(count * 3);
-    for (let i = 0; i < count; i += 1) {
-      positions[i * 3] = (Math.random() - 0.5) * 72;
-      positions[i * 3 + 1] = 0.6 + Math.random() * 11;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 70;
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    const mat = new THREE.PointsMaterial({
-      color: '#ffe8b6',
-      size: 0.09,
-      transparent: true,
-      opacity: 0.48,
+  createDaylightSkyDome(sunDir) {
+    const geo = new THREE.SphereGeometry(240, 36, 24);
+    const mat = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
       depthWrite: false,
+      fog: false,
+      uniforms: {
+        uSunDir: { value: sunDir.clone() },
+        uTime: { value: 0 },
+      },
+      vertexShader: /* glsl */ `
+        varying vec3 vDir;
+        void main() {
+          vDir = normalize(position);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform vec3 uSunDir;
+        uniform float uTime;
+        varying vec3 vDir;
+
+        float hash(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+        }
+        float noise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
+            mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+            u.y
+          );
+        }
+        float fbm(vec2 p) {
+          float v = 0.0;
+          float a = 0.5;
+          for (int i = 0; i < 4; i++) {
+            v += a * noise(p);
+            p *= 2.04;
+            a *= 0.5;
+          }
+          return v;
+        }
+
+        void main() {
+          vec3 d = normalize(vDir);
+          float h = clamp(d.y, 0.0, 1.0);
+
+          // Örnek görseldeki doğal, yumuşak öğleden sonra İstanbul gökyüzü paleti
+          vec3 zenith = vec3(0.42, 0.58, 0.74);
+          vec3 midSky = vec3(0.71, 0.78, 0.84);
+          vec3 horizon = vec3(0.89, 0.85, 0.77);
+
+          vec3 col = mix(horizon, midSky, smoothstep(0.0, 0.24, h));
+          col = mix(col, zenith, smoothstep(0.2, 0.85, h));
+
+          // Yumuşak güneş halosu (patlama olmadan)
+          float sunAmt = max(dot(d, normalize(uSunDir)), 0.0);
+          col += vec3(0.98, 0.9, 0.74) * pow(sunAmt, 16.0) * 0.24;
+          col += vec3(1.0, 0.96, 0.88) * smoothstep(0.9965, 0.9994, sunAmt) * 0.55;
+
+          // İnce süzülen doğal bulutlar
+          if (d.y > 0.03) {
+            vec2 uv = d.xz / (d.y + 0.18) * 1.15 + vec2(uTime * 0.008, uTime * 0.004);
+            float cl = fbm(uv);
+            float mask = smoothstep(0.48, 0.76, cl) * smoothstep(0.03, 0.22, d.y) * 0.42;
+            vec3 cloudCol = mix(vec3(0.95, 0.93, 0.88), vec3(1.0, 0.96, 0.9), pow(sunAmt, 4.0));
+            col = mix(col, cloudCol, mask);
+          }
+
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
     });
-    return new THREE.Points(geo, mat);
+    return new THREE.Mesh(geo, mat);
   }
 
   createPortalParticles() {
@@ -521,8 +593,6 @@ export class IstanbulEngine {
       this.camera.aspect = w / h;
       this.camera.updateProjectionMatrix();
       this.renderer.setSize(w, h);
-      this.composer?.setSize(w, h);
-      this.bloomPass?.setSize(w, h);
     };
 
     window.addEventListener('keydown', this.onKeyDown);
@@ -733,14 +803,24 @@ export class IstanbulEngine {
   updateWorldAnimations(dt) {
     const t = this.elapsedTime;
 
-    // Volümetrik bulut akışı & güneş tozu zerrecikleri
-    if (this.sky?.material?.uniforms?.time) {
-      this.sky.material.uniforms.time.value = t * 0.65;
+    // Gökyüzü bulut akışı
+    if (this.sky?.material?.uniforms?.uTime) {
+      this.sky.material.uniforms.uTime.value = t;
     }
-    if (this.dustMotes) {
-      this.dustMotes.rotation.y = t * 0.015;
-      this.dustMotes.position.y = Math.sin(t * 0.45) * 0.25;
-    }
+
+    // Meydan taşlarında yemlenen İstanbul güvercinleri
+    (this.animated.pigeons || []).forEach((p) => {
+      const walkAng = t * 0.45 + p.phase;
+      p.group.position.x = p.homeX + Math.sin(walkAng) * 0.7;
+      p.group.position.z = p.homeZ + Math.cos(walkAng * 0.8) * 0.65;
+      p.group.rotation.y = Math.atan2(
+        Math.cos(walkAng) * 0.7,
+        -Math.sin(walkAng * 0.8) * 0.65 * 0.8
+      );
+      const peck = Math.max(0, Math.sin(t * 4.5 + p.phase * 2));
+      p.head.position.y = 0.19 - peck * 0.07;
+      p.head.position.z = 0.1 + peck * 0.03;
+    });
 
     // Akan çeşme suları
     this.animated.waterStreams.forEach(({ mesh, phase }) => {
@@ -788,21 +868,25 @@ export class IstanbulEngine {
       g.rw.rotation.z = -flap;
     });
 
-    // Simitçi Yusuf'un meydan çevresinde gezintisi + NPC canlı nefes hareketi
-    this.npcs.forEach((npc, idx) => {
-      if (npc.def.patrolRadius) {
-        npc.patrolAngle += dt * npc.def.patrolSpeed;
-        const nx =
-          npc.def.patrolCenter.x + Math.cos(npc.patrolAngle) * npc.def.patrolRadius;
-        const nz =
-          npc.def.patrolCenter.z + Math.sin(npc.patrolAngle) * npc.def.patrolRadius;
-        npc.root.position.set(nx, 0, nz);
-        npc.root.rotation.y = -npc.patrolAngle;
-        npc.body.position.y = Math.abs(Math.sin(t * 7)) * 0.035;
-      } else {
-        npc.body.position.y = Math.sin(t * 2 + idx) * 0.012;
-      }
-    });
+    // Görev NPC'leri ve meydanda dolaşan sakinler için eklemli yürüyüş & nefes animasyonu
+    const updateNpcList = (list, baseIdx = 0) => {
+      list.forEach((npc, idx) => {
+        const isPatrol = Boolean(npc.def.patrolRadius);
+        if (isPatrol) {
+          npc.patrolAngle += dt * npc.def.patrolSpeed;
+          const nx =
+            npc.def.patrolCenter.x + Math.cos(npc.patrolAngle) * npc.def.patrolRadius;
+          const nz =
+            npc.def.patrolCenter.z + Math.sin(npc.patrolAngle) * npc.def.patrolRadius;
+          const dirSign = npc.def.patrolSpeed >= 0 ? 1 : -1;
+          npc.root.position.set(nx, 0, nz);
+          npc.root.rotation.y = -npc.patrolAngle + (dirSign < 0 ? Math.PI : 0);
+        }
+        animateNpcRig(npc, isPatrol, t, baseIdx + idx, dt);
+      });
+    };
+    updateNpcList(this.npcs, 0);
+    updateNpcList(this.ambientVillagers || [], 10);
 
     // Zaman Geçidi Girdabı & Parçacık Akışı
     if (this.animated.portalVortex) {
@@ -951,11 +1035,7 @@ export class IstanbulEngine {
     this.camera.position.set(camX, camY, camZ);
     this.camera.lookAt(this.camLookPos);
 
-    if (this.composer) {
-      this.composer.render();
-    } else {
-      this.renderer.render(this.scene, this.camera);
-    }
+    this.renderer.render(this.scene, this.camera);
 
     // HUD verilerini düzenli senkronize et (~10Hz)
     this.hudSyncAccum += dt;
@@ -1002,7 +1082,6 @@ export class IstanbulEngine {
     this.renderer.domElement.removeEventListener('wheel', this.onWheel);
     this.audio.dispose();
     this.envRT?.dispose();
-    this.composer?.dispose();
     this.renderer.dispose();
     if (this.renderer.domElement.parentNode === this.container) {
       this.container.removeChild(this.renderer.domElement);
