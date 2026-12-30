@@ -28,7 +28,7 @@ import {
   shuffleSettledGridLetters,
   stepPieceDownWithDetach,
 } from './logic.js';
-import { KelimeKupuSound } from './sound.js';
+import { LettrisSound } from './sound.js';
 
 const CELL_SIZE = 1;
 const BOARD_W = COLS * CELL_SIZE;
@@ -111,12 +111,12 @@ function drawWoodGrainOverlay(ctx, size, seed, darkAlpha = 0.14, lightAlpha = 0.
   }
 }
 
-export class KelimeKupuEngine {
+export class LettrisEngine {
   constructor(container, callbacks = {}) {
     this.container = container;
     this.callbacks = callbacks;
     this.dictionarySet = new Set();
-    this.sound = new KelimeKupuSound();
+    this.sound = new LettrisSound();
 
     // Oyun durumu
     this.state = 'IDLE'; // IDLE | FALLING | FAST_DROPPING | LOCK_BOUNCE | WORD_HIGHLIGHT | WORD_VANISH | GRAVITY_CASCADE | JOKER_PICK | PAUSED | GAME_OVER

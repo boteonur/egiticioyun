@@ -1,4 +1,4 @@
-export class KelimeKupuSound {
+export class LettrisSound {
   constructor() {
     this.ctx = null;
     this.noiseBuffer = null;

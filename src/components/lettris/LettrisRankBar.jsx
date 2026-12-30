@@ -2,7 +2,7 @@ import {
   MAX_RANK_POINTS,
   RANK_MILESTONES,
   getRankInfoFromScore,
-} from '../../games/kelimeKupu/constants.js';
+} from '../../games/lettris/constants.js';
 
 export default function LettrisRankBar({ score = 0 }) {
   const { rankIndex, progressPct } = getRankInfoFromScore(score);

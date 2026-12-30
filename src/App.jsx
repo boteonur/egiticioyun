@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom';
 import { Analytics } from '@vercel/analytics/react';
 // Dosya isimleriyle birebir aynı olmalı (Büyük/küçük harf duyarlı)
 import AnaSayfa from './pages/AnaSayfa';
@@ -13,7 +13,7 @@ import {
 } from './utils/visitorTracker';
 
 const Istanbul1724 = lazy(() => import('./pages/Istanbul1724'));
-const KelimeKupu = lazy(() => import('./pages/KelimeKupu'));
+const Lettris = lazy(() => import('./pages/Lettris'));
 
 export default function App() {
   useEffect(() => {
@@ -41,24 +41,11 @@ export default function App() {
                   </div>
                 }
               >
-                <KelimeKupu />
+                <Lettris />
               </Suspense>
             }
           />
-          <Route
-            path="/kelimekup"
-            element={
-              <Suspense
-                fallback={
-                  <div className="min-h-screen bg-stone-950 text-amber-200 flex items-center justify-center font-bold text-lg">
-                    🧊 Lettris 3B Yükleniyor...
-                  </div>
-                }
-              >
-                <KelimeKupu />
-              </Suspense>
-            }
-          />
+          <Route path="/kelimekup" element={<Navigate to="/lettris" replace />} />
           <Route
             path="/istanbul1724"
             element={

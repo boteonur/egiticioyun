@@ -68,7 +68,7 @@ function AnaSayfaContent() {
           className="bg-white p-8 md:p-10 rounded-[2.5rem] shadow-xl hover:scale-105 transition-transform flex flex-col items-center justify-center w-full"
         >
           <img
-            src="/kelime_kupu_logo.svg"
+            src="/lettris_logo.svg"
             alt="Lettris"
             className="w-full h-40 md:h-48 object-contain drop-shadow-md"
           />

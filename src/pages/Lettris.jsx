@@ -18,22 +18,23 @@ import {
   KARMA_EXCHANGE_COST,
   TURKISH_ALPHABET,
   VOWELS,
-} from '../games/kelimeKupu/constants.js';
+} from '../games/lettris/constants.js';
 import {
   loadTurkishDictionary,
   toTurkishUpper,
-} from '../games/kelimeKupu/dictionary.js';
+} from '../games/lettris/dictionary.js';
 import {
   fetchWordMeaning,
   getCachedWordMeaning,
   prefetchWordMeaning,
-} from '../games/kelimeKupu/tdkMeaning.js';
-import { KelimeKupuEngine } from '../games/kelimeKupu/KelimeKupuEngine.js';
+} from '../games/lettris/tdkMeaning.js';
+import { LettrisEngine } from '../games/lettris/LettrisEngine.js';
 import LettrisMascot from '../components/lettris/LettrisMascot.jsx';
 import LettrisRankBar from '../components/lettris/LettrisRankBar.jsx';
-import './KelimeKupu.css';
+import './Lettris.css';
 
-const HIGH_SCORE_KEY = 'kelime_kupu_high_score';
+const HIGH_SCORE_KEY = 'lettris_high_score';
+const LEGACY_HIGH_SCORE_KEY = 'kelime_kupu_high_score';
 const VALID_LETTER_SET = new Set(TURKISH_ALPHABET);
 
 const TITLE_ROW_LETTRIS = [
@@ -49,8 +50,17 @@ const TITLE_ROW_LETTRIS = [
 function readHighScore() {
   try {
     const raw = localStorage.getItem(HIGH_SCORE_KEY);
-    const parsed = Number(raw);
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+    if (raw !== null) {
+      const parsed = Number(raw);
+      return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+    }
+    const legacyRaw = localStorage.getItem(LEGACY_HIGH_SCORE_KEY);
+    const legacyParsed = Number(legacyRaw);
+    if (Number.isFinite(legacyParsed) && legacyParsed > 0) {
+      localStorage.setItem(HIGH_SCORE_KEY, String(legacyParsed));
+      return legacyParsed;
+    }
+    return 0;
   } catch {
     return 0;
   }
@@ -129,7 +139,7 @@ function directionLabel(dir) {
   return 'Çapraz';
 }
 
-export default function KelimeKupu() {
+export default function Lettris() {
   const hostRef = useRef(null);
   const stageRef = useRef(null);
   const engineRef = useRef(null);
@@ -319,7 +329,7 @@ export default function KelimeKupu() {
 
   useEffect(() => {
     if (!hostRef.current) return undefined;
-    const engine = new KelimeKupuEngine(hostRef.current, {
+    const engine = new LettrisEngine(hostRef.current, {
       onStateChange: (nextSnap) => {
         setSnapshot(nextSnap);
         setHighScore((prev) => {
