@@ -608,6 +608,8 @@ export default function KelimeKupu() {
     let didMove = false;
     let didDrop = false;
     let tracking = false;
+    let gestureLock = null; // null | 'scroll' | 'horizontal' | 'down'
+    const LOCK_PX = 10;
     const STEP_PX = 28;
     const DROP_PX = 42;
     const TAP_SLOP = 14;
@@ -616,6 +618,7 @@ export default function KelimeKupu() {
       const engine = engineRef.current;
       if (!engine || engine.state !== 'FALLING' || e.touches.length !== 1) {
         tracking = false;
+        gestureLock = null;
         return;
       }
       const t = e.touches[0];
@@ -624,6 +627,7 @@ export default function KelimeKupu() {
       lastStepX = t.clientX;
       didMove = false;
       didDrop = false;
+      gestureLock = null;
       tracking = true;
     };
 
@@ -632,20 +636,39 @@ export default function KelimeKupu() {
       const engine = engineRef.current;
       if (!engine || engine.state !== 'FALLING') return;
 
-      // Oyun içinde sürüklerken tarayıcı kaydırmasını / yenilemesini engelle
-      e.preventDefault();
-
       const t = e.touches[0];
       const totalDx = t.clientX - startX;
       const totalDy = t.clientY - startY;
 
-      if (!didDrop && totalDy >= DROP_PX && totalDy > Math.abs(totalDx) * 1.25) {
-        didDrop = true;
-        engine.fastDrop();
+      // Yukarı kaydırma zaten sayfa kaydırması olarak kilitlendiyse tarayıcıya bırak
+      if (gestureLock === 'scroll') return;
+
+      if (gestureLock === null) {
+        if (Math.hypot(totalDx, totalDy) < LOCK_PX) return;
+        if (totalDy < -LOCK_PX && Math.abs(totalDy) > Math.abs(totalDx) * 1.15) {
+          // Yukarı kaydırma -> sayfanın alt kısımlarını görmek için doğal kaydırma
+          gestureLock = 'scroll';
+          return;
+        }
+        if (totalDy > LOCK_PX && totalDy > Math.abs(totalDx) * 1.15) {
+          gestureLock = 'down';
+        } else {
+          gestureLock = 'horizontal';
+        }
+      }
+
+      // Yatay veya aşağı oyun hareketinde tarayıcı kaydırmasını / yenilemesini engelle
+      e.preventDefault();
+
+      if (gestureLock === 'down') {
+        if (!didDrop && totalDy >= DROP_PX) {
+          didDrop = true;
+          engine.fastDrop();
+        }
         return;
       }
 
-      if (!didDrop) {
+      if (gestureLock === 'horizontal' && !didDrop) {
         const deltaX = t.clientX - lastStepX;
         if (Math.abs(deltaX) >= STEP_PX) {
           const steps = Math.trunc(deltaX / STEP_PX);
@@ -661,8 +684,10 @@ export default function KelimeKupu() {
 
     const onTouchEnd = (e) => {
       if (!tracking) return;
+      const wasUnlocked = gestureLock === null;
       tracking = false;
-      if (!didMove && !didDrop && e.changedTouches.length > 0) {
+      gestureLock = null;
+      if (wasUnlocked && !didMove && !didDrop && e.changedTouches.length > 0) {
         const t = e.changedTouches[0];
         const dist = Math.hypot(t.clientX - startX, t.clientY - startY);
         if (dist < TAP_SLOP) {
@@ -673,6 +698,7 @@ export default function KelimeKupu() {
 
     const onTouchCancel = () => {
       tracking = false;
+      gestureLock = null;
     };
 
     el.addEventListener('touchstart', onTouchStart, { passive: true });
