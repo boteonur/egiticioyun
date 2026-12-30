@@ -540,64 +540,8 @@ export default function KelimeKupu() {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [snapshot.status]);
 
-  // Sayfanın en üstünden aşırı aşağı çekilirse Türkçe yenileme onay penceresi göster
-  useEffect(() => {
-    let pullStartY = null;
-    let pullStartX = null;
-    let triggered = false;
-
-    const onDocTouchStart = (e) => {
-      if (e.touches.length !== 1) return;
-      if (hostRef.current && hostRef.current.contains(e.target)) {
-        pullStartY = null;
-        return;
-      }
-      if (window.scrollY <= 2) {
-        pullStartY = e.touches[0].clientY;
-        pullStartX = e.touches[0].clientX;
-        triggered = false;
-      } else {
-        pullStartY = null;
-      }
-    };
-
-    const onDocTouchMove = (e) => {
-      if (pullStartY === null || triggered || e.touches.length !== 1) return;
-      const engine = engineRef.current;
-      if (!engine || engine.state === 'IDLE' || engine.state === 'GAME_OVER') return;
-      if (window.scrollY > 2) return;
-
-      const dy = e.touches[0].clientY - pullStartY;
-      const dx = Math.abs(e.touches[0].clientX - pullStartX);
-      if (dy > 130 && dy > dx * 1.6) {
-        e.preventDefault();
-        triggered = true;
-        if (engine.state === 'FALLING' || engine.state === 'FAST_DROPPING') {
-          engine.togglePause();
-        }
-        setReloadConfirmOpen(true);
-      }
-    };
-
-    const onDocTouchEnd = () => {
-      pullStartY = null;
-      pullStartX = null;
-      triggered = false;
-    };
-
-    document.addEventListener('touchstart', onDocTouchStart, { passive: true });
-    document.addEventListener('touchmove', onDocTouchMove, { passive: false });
-    document.addEventListener('touchend', onDocTouchEnd);
-    document.addEventListener('touchcancel', onDocTouchEnd);
-    return () => {
-      document.removeEventListener('touchstart', onDocTouchStart);
-      document.removeEventListener('touchmove', onDocTouchMove);
-      document.removeEventListener('touchend', onDocTouchEnd);
-      document.removeEventListener('touchcancel', onDocTouchEnd);
-    };
-  }, []);
-
   // Oyun alanı dokunmatik hareketleri: sağa/sola kaydır, aşağı çek, tıkla (küp değiştir / döndür)
+  // Sayfanın doğal yukarı/aşağı kaydırması hiçbir zaman bloke edilmez.
   useEffect(() => {
     const el = hostRef.current;
     if (!el) return undefined;
@@ -607,16 +551,18 @@ export default function KelimeKupu() {
     let lastStepX = 0;
     let didMove = false;
     let didDrop = false;
+    let didWarnReload = false;
     let tracking = false;
     let gestureLock = null; // null | 'scroll' | 'horizontal' | 'down'
-    const LOCK_PX = 10;
     const STEP_PX = 28;
     const DROP_PX = 42;
+    const RELOAD_PULL_PX = 165;
     const TAP_SLOP = 14;
 
     const onTouchStart = (e) => {
       const engine = engineRef.current;
-      if (!engine || engine.state !== 'FALLING' || e.touches.length !== 1) {
+      // Kullanıcı alt panellere indiyse (scrollY > 15) dokunmatik hareketi tamamen tarayıcıya bırak
+      if (window.scrollY > 15 || !engine || engine.state !== 'FALLING' || e.touches.length !== 1) {
         tracking = false;
         gestureLock = null;
         return;
@@ -627,6 +573,7 @@ export default function KelimeKupu() {
       lastStepX = t.clientX;
       didMove = false;
       didDrop = false;
+      didWarnReload = false;
       gestureLock = null;
       tracking = true;
     };
@@ -634,41 +581,52 @@ export default function KelimeKupu() {
     const onTouchMove = (e) => {
       if (!tracking || e.touches.length !== 1) return;
       const engine = engineRef.current;
-      if (!engine || engine.state !== 'FALLING') return;
+      if (!engine || (engine.state !== 'FALLING' && engine.state !== 'FAST_DROPPING')) return;
 
       const t = e.touches[0];
       const totalDx = t.clientX - startX;
       const totalDy = t.clientY - startY;
 
-      // Yukarı kaydırma zaten sayfa kaydırması olarak kilitlendiyse tarayıcıya bırak
+      // Yukarı kaydırma olarak kilitlendiyse doğal kaydırmaya bırak
       if (gestureLock === 'scroll') return;
 
       if (gestureLock === null) {
-        if (Math.hypot(totalDx, totalDy) < LOCK_PX) return;
-        if (totalDy < -LOCK_PX && Math.abs(totalDy) > Math.abs(totalDx) * 1.15) {
-          // Yukarı kaydırma -> sayfanın alt kısımlarını görmek için doğal kaydırma
+        // Yukarı kaydırma -> sayfanın alt kısımlarını görmek için hemen tarayıcıya bırak
+        if (totalDy < -8 && Math.abs(totalDy) >= Math.abs(totalDx) * 0.85) {
           gestureLock = 'scroll';
           return;
         }
-        if (totalDy > LOCK_PX && totalDy > Math.abs(totalDx) * 1.15) {
+        // Yatay kaydırma -> bloğu sağa/sola taşı
+        if (Math.abs(totalDx) >= 12 && Math.abs(totalDx) > Math.abs(totalDy) * 1.15) {
+          gestureLock = 'horizontal';
+        } else if (totalDy > 14 && totalDy > Math.abs(totalDx) * 1.2) {
+          // Aşağı çekme -> hızlı indir & yanlışlıkla pull-to-refresh'i önle
           gestureLock = 'down';
         } else {
-          gestureLock = 'horizontal';
+          return;
         }
       }
 
-      // Yatay veya aşağı oyun hareketinde tarayıcı kaydırmasını / yenilemesini engelle
-      e.preventDefault();
+      if (e.cancelable) {
+        e.preventDefault();
+      }
 
       if (gestureLock === 'down') {
-        if (!didDrop && totalDy >= DROP_PX) {
+        if (!didDrop && totalDy >= DROP_PX && engine.state === 'FALLING') {
           didDrop = true;
           engine.fastDrop();
+        }
+        if (!didWarnReload && totalDy >= RELOAD_PULL_PX && window.scrollY <= 2) {
+          didWarnReload = true;
+          if (engine.state === 'FALLING' || engine.state === 'FAST_DROPPING') {
+            engine.togglePause();
+          }
+          setReloadConfirmOpen(true);
         }
         return;
       }
 
-      if (gestureLock === 'horizontal' && !didDrop) {
+      if (gestureLock === 'horizontal' && !didDrop && engine.state === 'FALLING') {
         const deltaX = t.clientX - lastStepX;
         if (Math.abs(deltaX) >= STEP_PX) {
           const steps = Math.trunc(deltaX / STEP_PX);
