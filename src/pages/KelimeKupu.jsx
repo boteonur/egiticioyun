@@ -182,7 +182,15 @@ export default function KelimeKupu() {
   useEffect(() => {
     const prevTitle = document.title;
     document.title = 'Lettris — 3B Ahşap Kelime Oyunu';
+    const scrollToTop = () => {
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    };
+    scrollToTop();
+    const rafId = window.requestAnimationFrame(scrollToTop);
     return () => {
+      window.cancelAnimationFrame(rafId);
       document.title = prevTitle;
     };
   }, []);

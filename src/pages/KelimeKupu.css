@@ -588,6 +588,7 @@
 }
 
 .kk-title-cubes {
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -597,24 +598,29 @@
 }
 
 .kk-title-cube-row {
-  display: flex;
-  gap: 0.36rem;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 2.45rem));
+  justify-content: center;
+  gap: clamp(0.18rem, 1vw, 0.36rem);
+  width: 100%;
+  max-width: 100%;
 }
 
 .kk-title-cube {
-  width: 2.45rem;
-  height: 2.45rem;
-  border-radius: 0.58rem;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  border-radius: clamp(0.38rem, 1.5vw, 0.58rem);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.25rem;
+  font-size: clamp(0.92rem, 3.8vw, 1.25rem);
   font-weight: 900;
   color: #ffffff;
   border-top: 1.5px solid rgba(255, 255, 255, 0.55);
   border-left: 1.5px solid rgba(255, 255, 255, 0.3);
   border-right: 1.5px solid rgba(255, 255, 255, 0.3);
-  border-bottom: 5px solid rgba(15, 23, 42, 0.28);
+  border-bottom: 4px solid rgba(15, 23, 42, 0.28);
   box-shadow: 0 8px 18px rgba(15, 23, 42, 0.18);
   text-shadow: 0 2px 3px rgba(15, 23, 42, 0.32);
   animation: kkTitleFloat 3.4s ease-in-out infinite;
@@ -1477,6 +1483,14 @@
 }
 
 @media (max-width: 640px) {
+  .kk-overlay {
+    padding: 0.85rem;
+  }
+
+  .kk-modal {
+    padding: 1.35rem 1rem;
+  }
+
   .kk-header {
     padding: 0.55rem 0.75rem;
   }
