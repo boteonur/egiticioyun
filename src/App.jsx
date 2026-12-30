@@ -13,6 +13,7 @@ import {
 } from './utils/visitorTracker';
 
 const Istanbul1724 = lazy(() => import('./pages/Istanbul1724'));
+const KelimeKupu = lazy(() => import('./pages/KelimeKupu'));
 
 export default function App() {
   useEffect(() => {
@@ -30,6 +31,34 @@ export default function App() {
           <Route path="/lockedchecker" element={<Lockedchecker />} />
           <Route path="/kadimdil" element={<KadimDil />} />
           <Route path="/kutle" element={<Kutle />} />
+          <Route
+            path="/lettris"
+            element={
+              <Suspense
+                fallback={
+                  <div className="min-h-screen bg-stone-950 text-amber-200 flex items-center justify-center font-bold text-lg">
+                    🧊 Lettris 3B Yükleniyor...
+                  </div>
+                }
+              >
+                <KelimeKupu />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/kelimekup"
+            element={
+              <Suspense
+                fallback={
+                  <div className="min-h-screen bg-stone-950 text-amber-200 flex items-center justify-center font-bold text-lg">
+                    🧊 Lettris 3B Yükleniyor...
+                  </div>
+                }
+              >
+                <KelimeKupu />
+              </Suspense>
+            }
+          />
           <Route
             path="/istanbul1724"
             element={
