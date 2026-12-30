@@ -980,10 +980,6 @@ export default function KelimeKupu() {
             <div className="kk-toast">{toastMsg}</div>
           )}
 
-          <div className="kk-mobile-gesture-hint">
-            ← → Kaydır · ↓ İndir · Tıkla: Döndür / Harf Değiştir
-          </div>
-
           {chainWave >= 2 && (
             <div key={`chain-${chainWave}-${snapshot.wordsFoundCount}`} className="kk-chain-banner">
               ZİNCİR ×{chainWave}!
