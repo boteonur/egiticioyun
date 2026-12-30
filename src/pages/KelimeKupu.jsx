@@ -157,6 +157,7 @@ export default function KelimeKupu() {
   const [toastMsg, setToastMsg] = useState('');
   const [mascotReaction, setMascotReaction] = useState(null);
   const [hoveredWord, setHoveredWord] = useState(null);
+  const [reloadConfirmOpen, setReloadConfirmOpen] = useState(false);
 
   const [snapshot, setSnapshot] = useState({
     status: 'IDLE',
@@ -526,6 +527,177 @@ export default function KelimeKupu() {
     if (!opened) showToast('Tahtada henüz joker küpü yok');
   };
 
+  // Oyun devam ederken tarayıcıdan yanlışlıkla yenilemeyi (pull-to-refresh vb.) engelle
+  useEffect(() => {
+    const isActiveGame = snapshot.status !== 'IDLE' && snapshot.status !== 'GAME_OVER';
+    if (!isActiveGame) return undefined;
+
+    const handleBeforeUnload = (e) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [snapshot.status]);
+
+  // Sayfanın en üstünden aşırı aşağı çekilirse Türkçe yenileme onay penceresi göster
+  useEffect(() => {
+    let pullStartY = null;
+    let pullStartX = null;
+    let triggered = false;
+
+    const onDocTouchStart = (e) => {
+      if (e.touches.length !== 1) return;
+      if (hostRef.current && hostRef.current.contains(e.target)) {
+        pullStartY = null;
+        return;
+      }
+      if (window.scrollY <= 2) {
+        pullStartY = e.touches[0].clientY;
+        pullStartX = e.touches[0].clientX;
+        triggered = false;
+      } else {
+        pullStartY = null;
+      }
+    };
+
+    const onDocTouchMove = (e) => {
+      if (pullStartY === null || triggered || e.touches.length !== 1) return;
+      const engine = engineRef.current;
+      if (!engine || engine.state === 'IDLE' || engine.state === 'GAME_OVER') return;
+      if (window.scrollY > 2) return;
+
+      const dy = e.touches[0].clientY - pullStartY;
+      const dx = Math.abs(e.touches[0].clientX - pullStartX);
+      if (dy > 130 && dy > dx * 1.6) {
+        e.preventDefault();
+        triggered = true;
+        if (engine.state === 'FALLING' || engine.state === 'FAST_DROPPING') {
+          engine.togglePause();
+        }
+        setReloadConfirmOpen(true);
+      }
+    };
+
+    const onDocTouchEnd = () => {
+      pullStartY = null;
+      pullStartX = null;
+      triggered = false;
+    };
+
+    document.addEventListener('touchstart', onDocTouchStart, { passive: true });
+    document.addEventListener('touchmove', onDocTouchMove, { passive: false });
+    document.addEventListener('touchend', onDocTouchEnd);
+    document.addEventListener('touchcancel', onDocTouchEnd);
+    return () => {
+      document.removeEventListener('touchstart', onDocTouchStart);
+      document.removeEventListener('touchmove', onDocTouchMove);
+      document.removeEventListener('touchend', onDocTouchEnd);
+      document.removeEventListener('touchcancel', onDocTouchEnd);
+    };
+  }, []);
+
+  // Oyun alanı dokunmatik hareketleri: sağa/sola kaydır, aşağı çek, tıkla (küp değiştir / döndür)
+  useEffect(() => {
+    const el = hostRef.current;
+    if (!el) return undefined;
+
+    let startX = 0;
+    let startY = 0;
+    let lastStepX = 0;
+    let didMove = false;
+    let didDrop = false;
+    let tracking = false;
+    const STEP_PX = 28;
+    const DROP_PX = 42;
+    const TAP_SLOP = 14;
+
+    const onTouchStart = (e) => {
+      const engine = engineRef.current;
+      if (!engine || engine.state !== 'FALLING' || e.touches.length !== 1) {
+        tracking = false;
+        return;
+      }
+      const t = e.touches[0];
+      startX = t.clientX;
+      startY = t.clientY;
+      lastStepX = t.clientX;
+      didMove = false;
+      didDrop = false;
+      tracking = true;
+    };
+
+    const onTouchMove = (e) => {
+      if (!tracking || e.touches.length !== 1) return;
+      const engine = engineRef.current;
+      if (!engine || engine.state !== 'FALLING') return;
+
+      // Oyun içinde sürüklerken tarayıcı kaydırmasını / yenilemesini engelle
+      e.preventDefault();
+
+      const t = e.touches[0];
+      const totalDx = t.clientX - startX;
+      const totalDy = t.clientY - startY;
+
+      if (!didDrop && totalDy >= DROP_PX && totalDy > Math.abs(totalDx) * 1.25) {
+        didDrop = true;
+        engine.fastDrop();
+        return;
+      }
+
+      if (!didDrop) {
+        const deltaX = t.clientX - lastStepX;
+        if (Math.abs(deltaX) >= STEP_PX) {
+          const steps = Math.trunc(deltaX / STEP_PX);
+          const dir = steps > 0 ? 1 : -1;
+          for (let i = 0; i < Math.abs(steps); i += 1) {
+            engine.moveHorizontal(dir);
+          }
+          lastStepX += steps * STEP_PX;
+          didMove = true;
+        }
+      }
+    };
+
+    const onTouchEnd = (e) => {
+      if (!tracking) return;
+      tracking = false;
+      if (!didMove && !didDrop && e.changedTouches.length > 0) {
+        const t = e.changedTouches[0];
+        const dist = Math.hypot(t.clientX - startX, t.clientY - startY);
+        if (dist < TAP_SLOP) {
+          engineRef.current?.handleTouchTap(t.clientX, t.clientY);
+        }
+      }
+    };
+
+    const onTouchCancel = () => {
+      tracking = false;
+    };
+
+    el.addEventListener('touchstart', onTouchStart, { passive: true });
+    el.addEventListener('touchmove', onTouchMove, { passive: false });
+    el.addEventListener('touchend', onTouchEnd);
+    el.addEventListener('touchcancel', onTouchCancel);
+    return () => {
+      el.removeEventListener('touchstart', onTouchStart);
+      el.removeEventListener('touchmove', onTouchMove);
+      el.removeEventListener('touchend', onTouchEnd);
+      el.removeEventListener('touchcancel', onTouchCancel);
+    };
+  }, []);
+
+  const handleCancelReload = () => {
+    setReloadConfirmOpen(false);
+    if (engineRef.current?.state === 'PAUSED') {
+      engineRef.current.togglePause();
+    }
+  };
+
+  const handleConfirmReload = () => {
+    window.location.reload();
+  };
+
   const handleStageMouseMove = (e) => {
     if (!stageRef.current || !engineRef.current) return;
     const rect = stageRef.current.getBoundingClientRect();
@@ -811,6 +983,10 @@ export default function KelimeKupu() {
             <div className="kk-toast">{toastMsg}</div>
           )}
 
+          <div className="kk-mobile-gesture-hint">
+            ← → Kaydır · ↓ İndir · Tıkla: Döndür / Harf Değiştir
+          </div>
+
           {chainWave >= 2 && (
             <div key={`chain-${chainWave}-${snapshot.wordsFoundCount}`} className="kk-chain-banner">
               ZİNCİR ×{chainWave}!
@@ -925,7 +1101,7 @@ export default function KelimeKupu() {
             </div>
           )}
 
-          {isPaused && (
+          {isPaused && !reloadConfirmOpen && (
             <div className="kk-overlay">
               <div className="kk-modal">
                 <h2>Oyun Duraklatıldı</h2>
@@ -938,6 +1114,31 @@ export default function KelimeKupu() {
                   <Play size={18} />
                   Devam Et
                 </button>
+              </div>
+            </div>
+          )}
+
+          {reloadConfirmOpen && (
+            <div className="kk-overlay">
+              <div className="kk-modal">
+                <h2>Sayfayı yenilemek istiyor musunuz?</h2>
+                <p>Devam eden oyununuz sıfırlanacaktır.</p>
+                <div className="kk-joker-actions">
+                  <button
+                    type="button"
+                    className="kk-secondary-btn"
+                    onClick={handleCancelReload}
+                  >
+                    Hayır, Devam Et
+                  </button>
+                  <button
+                    type="button"
+                    className="kk-primary-btn"
+                    onClick={handleConfirmReload}
+                  >
+                    Evet, Yenile
+                  </button>
+                </div>
               </div>
             </div>
           )}
@@ -998,6 +1199,9 @@ export default function KelimeKupu() {
                   en alt yüzeye kadar kopup inmeye devam eder.<br />
                   • <strong>★ Joker Küpü:</strong> Küpe tıklayarak veya <strong>J</strong> tuşuyla
                   istediğiniz harfi seçebilirsiniz.<br />
+                  • <strong>Mobil Hareketler:</strong> Parmağınızı sağa/sola kaydırarak hareket
+                  ettirin, aşağı çekerek hızlı indirin; küpe dokunarak harf değiştirin veya
+                  boş alana dokunarak küpleri kaydırın.<br />
                   • <strong>🪄 Karma Jokeri:</strong> Kullanılmayan <strong>5 harf jokeri</strong>{' '}
                   biriktiğinde 1 adet Karma Jokeri ile takas edip (<strong>K</strong> veya üstteki
                   düğme) tahtadaki tüm harfleri sihirli şekilde karıştırabilirsiniz.<br />

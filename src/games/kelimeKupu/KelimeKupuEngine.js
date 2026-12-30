@@ -1160,13 +1160,13 @@ export class KelimeKupuEngine {
     return targets;
   }
 
-  pickCubeAtEvent(event) {
+  pickCubeAtClientPoint(clientX, clientY) {
     if (!this.renderer || !this.camera || this.state !== 'FALLING') return null;
 
     const rect = this.renderer.domElement.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return null;
-    this.pointerNDC.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-    this.pointerNDC.y = -(((event.clientY - rect.top) / rect.height) * 2 - 1);
+    this.pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    this.pointerNDC.y = -(((clientY - rect.top) / rect.height) * 2 - 1);
 
     this.boardGroup.updateMatrixWorld(true);
     this.raycaster.setFromCamera(this.pointerNDC, this.camera);
@@ -1192,7 +1192,12 @@ export class KelimeKupuEngine {
     return null;
   }
 
+  pickCubeAtEvent(event) {
+    return this.pickCubeAtClientPoint(event.clientX, event.clientY);
+  }
+
   handleCanvasPointerMove(event) {
+    if (event.pointerType === 'touch') return;
     const hit = this.pickCubeAtEvent(event);
     this.hoveredCubeUid = hit ? hit.uid : null;
     if (this.renderer && this.renderer.domElement) {
@@ -1201,6 +1206,8 @@ export class KelimeKupuEngine {
   }
 
   handleCanvasPointerDown(event) {
+    // Dokunmatik tıklamalar touchend üzerinde kaydırma olup olmadığı doğrulandıktan sonra işlenir
+    if (event.pointerType === 'touch') return;
     const hit = this.pickCubeAtEvent(event);
     if (!hit) return;
     event.preventDefault();
@@ -1209,6 +1216,23 @@ export class KelimeKupuEngine {
     } else if (this.rankJokers > 0) {
       this.openLetterReplacePicker(hit.uid);
     }
+  }
+
+  handleTouchTap(clientX, clientY) {
+    if (this.state !== 'FALLING') return 'ignored';
+    const hit = this.pickCubeAtClientPoint(clientX, clientY);
+    if (hit) {
+      if (hit.isJoker) {
+        this.openJokerPicker(hit.uid);
+        return 'joker';
+      }
+      if (this.rankJokers > 0) {
+        this.openLetterReplacePicker(hit.uid);
+        return 'replace';
+      }
+    }
+    this.shiftLetters(true);
+    return 'shift';
   }
 
   findCubeInfo(uid) {
