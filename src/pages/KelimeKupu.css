@@ -339,7 +339,7 @@
 .kk-canvas-host {
   width: 100%;
   height: 100%;
-  touch-action: pan-y;
+  touch-action: none;
 }
 
 /* Floating score popups */

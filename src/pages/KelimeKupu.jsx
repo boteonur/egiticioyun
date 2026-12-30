@@ -540,8 +540,7 @@ export default function KelimeKupu() {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [snapshot.status]);
 
-  // Oyun alanı dokunmatik hareketleri: sağa/sola kaydır, aşağı çek, tıkla (küp değiştir / döndür)
-  // Sayfanın doğal yukarı/aşağı kaydırması hiçbir zaman bloke edilmez.
+  // Oyun alanı dokunmatik hareketleri: sağa/sola kaydır, aşağı çek (hızlı indir), yukarı kaydır (sayfa kaydır), tıkla (küp değiştir / döndür)
   useEffect(() => {
     const el = hostRef.current;
     if (!el) return undefined;
@@ -549,20 +548,20 @@ export default function KelimeKupu() {
     let startX = 0;
     let startY = 0;
     let lastStepX = 0;
+    let lastY = 0;
     let didMove = false;
     let didDrop = false;
     let didWarnReload = false;
     let tracking = false;
     let gestureLock = null; // null | 'scroll' | 'horizontal' | 'down'
+    const LOCK_PX = 10;
     const STEP_PX = 28;
-    const DROP_PX = 42;
+    const DROP_PX = 32;
     const RELOAD_PULL_PX = 165;
     const TAP_SLOP = 14;
 
     const onTouchStart = (e) => {
-      const engine = engineRef.current;
-      // Kullanıcı alt panellere indiyse (scrollY > 15) dokunmatik hareketi tamamen tarayıcıya bırak
-      if (window.scrollY > 15 || !engine || engine.state !== 'FALLING' || e.touches.length !== 1) {
+      if (e.touches.length !== 1) {
         tracking = false;
         gestureLock = null;
         return;
@@ -571,6 +570,7 @@ export default function KelimeKupu() {
       startX = t.clientX;
       startY = t.clientY;
       lastStepX = t.clientX;
+      lastY = t.clientY;
       didMove = false;
       didDrop = false;
       didWarnReload = false;
@@ -580,35 +580,48 @@ export default function KelimeKupu() {
 
     const onTouchMove = (e) => {
       if (!tracking || e.touches.length !== 1) return;
-      const engine = engineRef.current;
-      if (!engine || (engine.state !== 'FALLING' && engine.state !== 'FAST_DROPPING')) return;
 
       const t = e.touches[0];
       const totalDx = t.clientX - startX;
       const totalDy = t.clientY - startY;
-
-      // Yukarı kaydırma olarak kilitlendiyse doğal kaydırmaya bırak
-      if (gestureLock === 'scroll') return;
-
-      if (gestureLock === null) {
-        // Yukarı kaydırma -> sayfanın alt kısımlarını görmek için hemen tarayıcıya bırak
-        if (totalDy < -8 && Math.abs(totalDy) >= Math.abs(totalDx) * 0.85) {
-          gestureLock = 'scroll';
-          return;
-        }
-        // Yatay kaydırma -> bloğu sağa/sola taşı
-        if (Math.abs(totalDx) >= 12 && Math.abs(totalDx) > Math.abs(totalDy) * 1.15) {
-          gestureLock = 'horizontal';
-        } else if (totalDy > 14 && totalDy > Math.abs(totalDx) * 1.2) {
-          // Aşağı çekme -> hızlı indir & yanlışlıkla pull-to-refresh'i önle
-          gestureLock = 'down';
-        } else {
-          return;
-        }
-      }
+      const stepY = lastY - t.clientY;
+      lastY = t.clientY;
 
       if (e.cancelable) {
         e.preventDefault();
+      }
+
+      const engine = engineRef.current;
+      if (window.scrollY > 15 || !engine || (engine.state !== 'FALLING' && engine.state !== 'FAST_DROPPING')) {
+        gestureLock = 'scroll';
+        window.scrollBy(0, stepY);
+        return;
+      }
+
+      if (gestureLock === 'scroll') {
+        window.scrollBy(0, stepY);
+        return;
+      }
+
+      if (gestureLock === null) {
+        if (Math.hypot(totalDx, totalDy) < LOCK_PX) {
+          return;
+        }
+        // Yukarı kaydırma -> sayfanın alt kısımlarını görmek için sayfayı kaydır
+        if (totalDy < -LOCK_PX && Math.abs(totalDy) >= Math.abs(totalDx) * 0.9) {
+          gestureLock = 'scroll';
+          window.scrollBy(0, stepY);
+          return;
+        }
+        // Aşağı çekme -> hızlı indir & yanlışlıkla pull-to-refresh'i önle
+        if (totalDy > LOCK_PX && totalDy > Math.abs(totalDx) * 1.1) {
+          gestureLock = 'down';
+        } else if (Math.abs(totalDx) >= LOCK_PX && Math.abs(totalDx) >= Math.abs(totalDy)) {
+          // Yatay kaydırma -> bloğu sağa/sola taşı
+          gestureLock = 'horizontal';
+        } else {
+          return;
+        }
       }
 
       if (gestureLock === 'down') {
@@ -645,7 +658,7 @@ export default function KelimeKupu() {
       const wasUnlocked = gestureLock === null;
       tracking = false;
       gestureLock = null;
-      if (wasUnlocked && !didMove && !didDrop && e.changedTouches.length > 0) {
+      if (wasUnlocked && !didMove && !didDrop && e.changedTouches.length > 0 && window.scrollY <= 15) {
         const t = e.changedTouches[0];
         const dist = Math.hypot(t.clientX - startX, t.clientY - startY);
         if (dist < TAP_SLOP) {
